@@ -1,0 +1,25 @@
+name,method,field,file,nmax,n5,n,ln_phon,n_time_samples,elapsed_s,status
+TS02,Stationary,F,Annex B.3/Test signal 2 (250 Hz 80 dB).wav,None,None,14.6761,78.754,0,0.438,ok
+TS03,Stationary,F,Annex B.3/Test signal 3 (1 kHz 60 dB).wav,None,None,4.0257,60.0924,0,0.542,ok
+TS04,Stationary,F,Annex B.3/Test signal 4 (4 kHz 40 dB).wav,None,None,1.5516,46.3377,0,0.401,ok
+TS05,Stationary,F,Annex B.3/Test signal 5 (pinknoise 60 dB).wav,None,None,10.5143,73.9428,0,0.403,ok
+TS06,Time_varying,F,Annex B.4/Test signal 6 (tone 250 Hz 30 dB - 80 dB).wav,14.3807,11.8272,None,None,5300,0.781,ok
+TS07,Time_varying,F,Annex B.4/Test signal 7 (tone 1 kHz 30 dB - 80 dB).wav,15.9799,13.2833,None,None,5300,0.839,ok
+TS08,Time_varying,F,Annex B.4/Test signal 8 (tone 4 kHz 30 dB - 80 dB).wav,23.9881,20.0973,None,None,5300,0.82,ok
+TS09,Time_varying,F,Annex B.4/Test signal 9 (pink noise 0 dB - 50 dB).wav,29.3554,24.1251,None,None,5300,0.933,ok
+TS10,Time_varying,F,Annex B.4/Test signal 10 (tone pulse 1 kHz 10 ms 70 dB).wav,4.3063,0.7602,None,None,500,0.101,ok
+TS11,Time_varying,F,Annex B.4/Test signal 11 (tone pulse 1 kHz 50 ms 70 dB).wav,5.9836,4.2518,None,None,500,0.102,ok
+TS12,Time_varying,F,Annex B.4/Test signal 12 (tone pulse 1 kHz 500 ms 70 dB).wav,8.0891,8.0858,None,None,500,0.113,ok
+TS13,Time_varying,F,Annex B.4/Test signal 13 (combined tone pulses 1 kHz).wav,9.9919,3.4231,None,None,500,0.105,ok
+TS14,Time_varying,F,Annex B.5/Test signal 14 (propeller-driven airplane).wav,22.6785,17.9065,None,None,6577,1.178,ok
+TS15,Time_varying,D,Annex B.5/Test signal 15 (vehicle interior 40 kmh).wav,9.6216,8.7637,None,None,5768,1.04,ok
+TS16,Time_varying,F,Annex B.5/Test signal 16 (hairdryer).wav,38.5903,36.8578,None,None,2054,0.382,ok
+TS17,Time_varying,F,Annex B.5/Test signal 17 (machine gun).wav,11.2277,9.363,None,None,1454,0.283,ok
+TS18,Time_varying,F,Annex B.5/Test signal 18 (hammer).wav,12.6657,10.2431,None,None,1083,0.205,ok
+TS19,Time_varying,F,Annex B.5/Test signal 19 (door creak).wav,10.8986,9.8056,None,None,1300,0.239,ok
+TS20,Time_varying,F,Annex B.5/Test signal 20 (shaking coins).wav,14.9023,12.7972,None,None,1300,0.232,ok
+TS21,Time_varying,F,Annex B.5/Test signal 21 (jackhammer).wav,9.7339,8.9083,None,None,1300,0.238,ok
+TS22,Time_varying,F,Annex B.5/Test signal 22 (ratchet wheel (large)).wav,8.9196,8.1361,None,None,925,0.172,ok
+TS23,Time_varying,F,Annex B.5/Test signal 23 (typewriter).wav,11.2028,10.3145,None,None,1275,0.241,ok
+TS24,Time_varying,F,Annex B.5/Test signal 24 (woodpecker).wav,9.2894,8.5142,None,None,1200,0.224,ok
+TS25,Time_varying,F,Annex B.5/Test signal 25 (full can rattle).wav,7.2706,5.6124,None,None,1275,0.234,ok

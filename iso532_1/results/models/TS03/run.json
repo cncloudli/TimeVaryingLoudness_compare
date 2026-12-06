@@ -1,0 +1,18 @@
+{
+  "name": "TS03",
+  "file": "Annex B.3/Test signal 3 (1 kHz 60 dB).wav",
+  "method": "Stationary",
+  "field": "F",
+  "time_skip": 0.2,
+  "calibration_file": "calibration signal sine 1kHz 60dB.wav",
+  "calibration_level_db": 60,
+  "nmax": null,
+  "n5": null,
+  "n": 4.0257,
+  "ln_phon": 60.0924,
+  "n_time_samples": 0,
+  "n_bark_bins": 240,
+  "elapsed_s": 0.542,
+  "exe": "ISO_532-1.exe",
+  "status": "ok"
+}

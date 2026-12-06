@@ -1,0 +1,18 @@
+{
+  "name": "TS02",
+  "file": "Annex B.3/Test signal 2 (250 Hz 80 dB).wav",
+  "method": "Stationary",
+  "field": "F",
+  "time_skip": 0.2,
+  "calibration_file": "calibration signal sine 1kHz 60dB.wav",
+  "calibration_level_db": 60,
+  "nmax": null,
+  "n5": null,
+  "n": 14.6761,
+  "ln_phon": 78.754,
+  "n_time_samples": 0,
+  "n_bark_bins": 240,
+  "elapsed_s": 0.438,
+  "exe": "ISO_532-1.exe",
+  "status": "ok"
+}

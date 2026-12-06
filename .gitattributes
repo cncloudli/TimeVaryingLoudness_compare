@@ -1,0 +1,9 @@
+# binary file types (never text-normalise)
+*.wav   binary
+*.xlsx  binary
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.exe   binary
+*.mat   binary
+*.zip   binary

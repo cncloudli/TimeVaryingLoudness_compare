@@ -1,0 +1,181 @@
+# 执行状态（2026-12-05）
+
+依据：`实验计划_ISO532-1_vs_ISO532-3.md`。
+本文件记录"不需要实验室即可完成"的部分目前做到哪一步、结果如何、以及后续在实验室要做什么。
+所有路径均相对 `TimeVaryingLoudness_compare/`。
+
+---
+
+## 1. 总览
+
+| 阶段 | 状态 | 说明 |
+| --- | --- | --- |
+| 一、获取源码与输入规范 | ✅ 完成 | 两份官方包已下载、解压、校验 SHA256 |
+| 二、实现校验 | ✅ **532-1：24/24；532-3：38/38** | 见 §2.3、§2.4 |
+| 三、感知实验（计算部分） | ✅ 刺激 + 脚本 + 校准模板完成 | 听音与校准需在实验室做 |
+| 四、模型计算 | 🟡 脚本已就绪，**按计划留到主观数据锁定后执行** | 见 §4 |
+| 五、统计分析与报告 | 🟡 分析脚本已就绪并用合成数据跑通 | 等真实数据 |
+
+---
+
+## 2. 已完成（不需要实验室）
+
+### 2.1 目录与官方包
+
+```
+iso532_1/standards/ISO_532-1/   官方包解压（Annex A.4 源码 / B 测试信号+xlsx / C exe）
+iso532_3/standards/ISO_532-3/   官方包解压（tv2018.m / TVL 2018/ / code for tables/）
+```
+
+| 文件 | SHA256 |
+| --- | --- |
+| `iso532_1/standards/iso532-1.zip` | `D17B2C6D66A28550ED145C3E1AE5AF6EE5917B90E584358285686B1FC61EDCA7` |
+| `iso532_3/standards/iso532-3.zip` | `8653FDEFC7C638ACA50139D0283D7DAF9B88C410BC920ACF97924EACBDA8B1BF` |
+
+`Annex C/ISO_532-1.xxx` 已按 Readme 改名为 `ISO_532-1.exe`（GUI 同样处理）。
+
+### 2.2 ISO 532-1 跑通
+
+- 预编译 exe 可直接运行（Win11 x64）。
+- 稳态 1 kHz 60 dB：**4.0257 sone / 60.09 phon**（参考 4.0192 / 60.07）。
+- 时变 1 kHz 10 ms 脉冲：**Nmax 4.3063 / N5 0.7602**（参考 4.2998 / 0.7449）。
+- 32-bit float「Pa」输入已验证：自造 1 kHz 60 dB 正弦 → **4.01 sone / 60.0 phon**。
+- 标准正文锚点（Annex C）：1 kHz 40 dB → **1.00 sone / 40.0 phon**（完全一致）。
+
+### 2.3 ISO 532-1 全量校验：24/24 通过
+
+产出：`iso532_1/results/verification/verify_532_1.md`（+ `.csv`、`.log`）。
+
+- Annex B.3 稳态 4 个：总响度偏差 ≤ 0.02 sone；特征响度最大偏差 ≤ 0.006 sone/Bark。
+- Annex B.4/B.5 时变 20 个：Nmax 偏差 ≤ 0.2%；N(t) 全曲线 **0% 采样点超出 5% 容差**，0 点超出 10% 容差（±2 ms 对齐）。
+- N5 仅作参考：exe 输出的 N5 含首尾静音，参考 xlsx 的 N5 不含；两个脉冲信号（TS12/TS13）相差约 5%，属实现细节，不影响标准定义的符合性判据（N(t) 曲线）。
+
+### 2.4 ISO 532-3 跑通 + 批量校验：38/38 通过
+
+- Matlab 参考实现 `tv2018` 可用；官方例 1k100ms 正常出数。
+- 为提速写了并行版 `iso532_3/src/tv2018p.m`（仅把逐帧瞬时特征响度循环改 parfor），**与官方实现逐点完全相同**（`dL = dST = dLT = 0`），1 s 信号由 47.7 s 降到 11.7 s。
+- 批量脚本 `iso532_3/src/run_532_3.m` 跑完 25 个 Annex B 信号 + 13 个 Annex C 纯音（含断点续跑与 `results/models/summary_532_3.csv`）。
+- **Annex B：25/25 全部通过**（|ΔN| ≤ 0.05 sone，|Δphon| ≤ 0.04）。示例：
+
+| 信号 | 实测 L_max | Table B.1 |
+| --- | --- | --- |
+| TS01 1 kHz 94 dB | 41.583 | 41.6 |
+| TS03 1 kHz 60 dB | 4.155 | 4.15 |
+| TS16 电吹风 | 42.797 | 42.8 |
+| TS25 喷漆罐 | 6.326 | 6.33 |
+
+- **Annex C：13/13 全部通过**（|ΔN| ≤ 0.046 sone，|Δphon| ≤ 0.03；1 kHz 40 dB 恰好 1.000 sone）。
+- **Annex C 的电平约定比 Annex B 低 6 dB**：实测 `C1_1 40 dB.wav` 峰值 = 0.002 = 10^((40−94)/20)，即满刻度正弦 = **94 dB SPL**（Annex B 为 100）。首次按 `dBMax=100` 计算时 13 个纯音整体偏高约 1.5 倍；改为 `dBMax=94` 后全部吻合。这是标准包内部的一个坑，已写入计划 §4.2/§5.2 与本文 §5 第 8 条。
+
+### 2.5 刺激与两套模型输入（已生成）
+
+`shared/scripts/make_stimuli.py` → 3 个基础声音 × 2 个电平 = 6 个刺激：
+
+| 代码 | 类别 | 来源（ISO 532-1 Annex B.5） | 时长 | 等 RMS 电平 | 峰值 SPL | 峰均比 |
+| --- | --- | --- | --- | --- | --- | --- |
+| A | 冲击 | TS17 机枪 | 2.5 s | 60.0 dB SPL | 79.1 | 19.1 dB |
+| A_Lm6 | 冲击 | 同上 −6 dB | 2.5 s | 54.0 dB SPL | 73.1 | 19.1 dB |
+| B | 起伏宽带 | TS16 电吹风 | 2.5 s | 60.0 dB SPL | 73.3 | 13.3 dB |
+| B_Lm6 | 起伏宽带 | 同上 −6 dB | 2.5 s | 54.0 dB SPL | 67.3 | 13.3 dB |
+| C | 低频/调制 | TS14 螺旋桨飞机 | 2.5 s | 60.0 dB SPL | 67.8 | 7.8 dB |
+| C_Lm6 | 低频/调制 | 同上 −6 dB | 2.5 s | 54.0 dB SPL | 61.8 | 7.8 dB |
+
+产物：
+
+- 母带（48 kHz / 单声道 / float / **数值单位为 Pa**）：`shared/stimuli/master/*.wav`
+- 532-1 输入（同上，float = Pa）：`iso532_1/stimuli/in_532_1/*.wav`
+- 532-3 输入（32 kHz / 双声道 / 24-bit，满刻度正弦 = 100 dB SPL）：`iso532_3/stimuli/in_532_3/*.wav`
+- 清单（窗口位置、RMS、峰值、峰均比、路径）：`shared/stimuli/stimuli_manifest.csv`
+
+> 计划里原定 3.0 s，实测所选三个技术信号最短为 2.91 s（机枪），故统一改为 **2.5 s**；计划文档已同步修改。
+
+### 2.6 实验与分析脚本（已就绪并测试）
+
+| 脚本 | 作用 | 状态 |
+| --- | --- | --- |
+| `shared/scripts/play_trial.py` | 校准 / 两两比较 / 排序三种模式，键盘作答，自动写 CSV | `--dry-run` 已跑通 33 试次流程与 CSV；`--list-devices`、`--task calibration` 可用 |
+| `shared/scripts/analyze.py` | Bradley-Terry 主观尺度 + 模型一致性（Spearman/Kendall/配对一致率）+ bootstrap CI + 图 | `--demo` 与真实 CSV 均已跑通 |
+| `shared/scripts/merge_model_values.py` | 合并两模型单值表 | 就绪 |
+| `iso532_1/src/run_stimuli_532_1.py` | 6 个刺激的 N5/Nmax/能量平均/立方平均 | 就绪（未跑，见 §4） |
+| `iso532_3/src/run_stimuli_532_3.m` | 6 个刺激的 LTmax/STmax/强度类平均 | 就绪（未跑） |
+| `iso532_1/src/run_532_1.py` / `verify_532_1.py` | 532-1 批量运行与校验 | ✅ 已用 |
+| `iso532_3/src/run_532_3.m` / `verify_532_3.py` | 532-3 批量运行与校验 | run 已用；verify 待批量结束 |
+
+`shared/data/calibration.md`：校准记录模板（设备、实测 SPL、532-3 耳机传递函数选择、耳机灵敏度级）。
+
+---
+
+## 3. 待你在实验室完成
+
+1. **声学校准**（约 20 min）
+   - `python shared/scripts/play_trial.py --list-devices` 找到输出设备编号；
+   - `python shared/scripts/play_trial.py --task calibration --device <编号> --gain-db <增益>`；
+   - 用声级计/人工耳测耳道处 SPL，调系统音量使读数 = 60.0 dB SPL；
+   - 把结果填进 `shared/data/calibration.md`（含 532-3 的 ff/df/ed 选择依据）。
+   - 没有测量设备：固定音量，记录"名义电平"，并在报告中声明绝对 SPL 未知。
+2. **招募 ≥ 10 名被试**（建议 12–16），自述听力正常、无耳科病史。
+3. **正式听音**（每人约 10–12 min）
+   - 两两比较：`python shared/scripts/play_trial.py --task pairwise --participant P01 --device <编号> --gain-db <增益>`
+   - 排序：`python shared/scripts/play_trial.py --task ranking --participant P01 ...`
+   - 数据自动追加到 `shared/data/listening_trials.csv` / `ranking_task.csv`。
+4. **数据锁定后**再跑模型（保持盲法）：
+   ```powershell
+   python iso532_1\src\run_stimuli_532_1.py
+   & "E:\MATLAB\bin\matlab.exe" -batch "addpath('iso532_3\src'); run_stimuli_532_3"
+   python shared\scripts\merge_model_values.py
+   python shared\scripts\analyze.py
+   ```
+5. 报告撰写（`report/`）。
+
+---
+
+## 4. 为什么模型计算先不跑
+
+计划 §6.4 约定"先收主观数据、后算模型"，以避免确认偏误。因此：
+
+- 6 个实验刺激的模型结果**尚未计算**（脚本已就绪）；
+- 已计算的只有**标准测试信号**（校验用途），不涉及实验刺激的主观预期。
+
+若时间紧张，可以提前跑，但必须在报告中说明盲法未严格执行。
+
+---
+
+## 5. 关键发现与坑（写报告/复现时直接用）
+
+1. **532-1 的 exe 只认最小 WAV 头**：libsndfile/scipy 写出的文件若含 `fact`、`PEAK` 块会报 `invalid header`。本仓库所有 WAV 由 `wavio.py` / `make_stimuli.py` 手写 44 字节头（fmt+data）。
+2. **532-1 浮点输入的数值单位是 Pa**，不是归一化波形；0 dBFS 相当于 100 dB SPL（满刻度正弦）。
+3. **532-3 的 `dBMax` 是"满刻度正弦的 RMS SPL"**；包内测试信号对应 100，故派生输入按 `p / (20e-6·10^5·√2)` 缩放。
+4. **`tv2018.m` 含 `addpath(genpath(pwd))`**：必须在 `iso532_3/standards/ISO_532-3/` 下运行，不能在项目根目录跑（否则把 `iso532_1/` 也加进 MATLAB 路径）。
+5. **532-3 包内 Annex B 信号时长与正文不符**（正文说 5 s，实测 10–15 s），且 `Testsignal1` 是单声道；以包内文件为准并记录。
+6. **`AnnexB.m` 对所有信号都用 `ff_32000.mat`**，但 Table B.1 注明信号 15 为扩散场；本次批量对 TS15 改用 `df_32000.mat`。
+7. **N5 的"含静音/不含静音"差异**：exe 的 N5 含首尾静音，标准参考值不含；脉冲信号上差约 5%。标准的符合性判据是 N(t) 曲线，不是 N5。
+8. **532-3 的 Annex B 与 Annex C 用了不同的电平约定**：Annex B 文件满刻度正弦 = 100 dB SPL（`dBMax = 100`）；Annex C 纯音文件 = 94 dB SPL（`dBMax = 94`）。用错会整体偏 6 dB（约 1.5 倍 sone）。
+8. **并行版与官方版逐点一致**（dL=dST=dLT=0），报告里要声明"仅并行化逐帧循环，未改动算法"。
+
+---
+
+## 6. 目录现状（相对路径）
+
+```
+iso532_1/
+  standards/ISO_532-1/        官方包（含已改名的 ISO_532-1.exe）
+  src/                        run_532_1.py, verify_532_1.py, run_stimuli_532_1.py, wavio.py
+  stimuli/in_532_1/           6 个输入（float Pa）
+  work/                       各信号运行目录（含锚点 anchor_1k40）
+  results/models/             25 个信号的 Loudness.csv / SpecLoudness.csv / run.json
+  results/verification/       verify_532_1.md/.csv/.log
+iso532_3/
+  standards/ISO_532-3/        官方包（tv2018.m 等）
+  src/                        tv2018p.m, FilteredSignal...P.m, run_532_3.m, verify_532_3.py, run_stimuli_532_3.m
+  stimuli/in_532_3/           6 个输入（32 kHz 双声道 24-bit）
+  work/                       各信号运行目录 + check_equivalence/
+  results/models/             result.mat / loudness.csv / summary_532_3.csv
+  results/verification/       verify_532_3.md/.csv（38/38）
+shared/
+  stimuli/master/             6 个母带（float Pa）
+  stimuli/stimuli_manifest.csv
+  scripts/                    make_stimuli.py, play_trial.py, analyze.py, merge_model_values.py
+  data/                       calibration.md（模板）；听音 CSV 待生成
+  analysis/                   （空；模型值与统计结果将写入）
+report/                       待写
+```

@@ -1,0 +1,50 @@
+# ============================================================
+# ISO standard distribution zips (extracted copies are kept)
+# download URLs: see README / plan section 4
+# ============================================================
+iso532_1/standards/*.zip
+iso532_3/standards/*.zip
+
+# ============================================================
+# raw program output (regenerable by the scripts)
+# ============================================================
+iso532_1/work/
+iso532_3/work/
+
+# ============================================================
+# large intermediates
+# ============================================================
+iso532_1/results/models/*/specloudness.csv
+iso532_3/results/models/*/result.mat
+
+# dry-run / self-test data
+shared/data/_selftest_*
+
+# ============================================================
+# MSVC build artefacts (created when the ISO 532-1 solution
+# is opened or built under .../Annex A.4)
+# ============================================================
+iso532_1/standards/ISO_532-1/Annex A.4/.vs/
+iso532_1/standards/ISO_532-1/Annex A.4/bin/
+iso532_1/standards/ISO_532-1/Annex A.4/obj/
+iso532_1/standards/ISO_532-1/Annex A.4/ISO_532-1/bin/
+iso532_1/standards/ISO_532-1/Annex A.4/ISO_532-1/obj/
+iso532_1/standards/ISO_532-1/Annex A.4/ISO_532-1_LIB/bin/
+iso532_1/standards/ISO_532-1/Annex A.4/ISO_532-1_LIB/obj/
+*.pdb
+*.ilk
+*.obj
+*.idb
+*.tlog
+
+# ============================================================
+# misc
+# ============================================================
+__pycache__/
+*.py[cod]
+*.log
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

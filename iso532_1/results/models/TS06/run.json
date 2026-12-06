@@ -1,0 +1,18 @@
+{
+  "name": "TS06",
+  "file": "Annex B.4/Test signal 6 (tone 250 Hz 30 dB - 80 dB).wav",
+  "method": "Time_varying",
+  "field": "F",
+  "time_skip": null,
+  "calibration_file": "calibration signal sine 1kHz 60dB.wav",
+  "calibration_level_db": 60,
+  "nmax": 14.3807,
+  "n5": 11.8272,
+  "n": null,
+  "ln_phon": null,
+  "n_time_samples": 5300,
+  "n_bark_bins": 240,
+  "elapsed_s": 0.781,
+  "exe": "ISO_532-1.exe",
+  "status": "ok"
+}

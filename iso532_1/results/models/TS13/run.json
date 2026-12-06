@@ -1,0 +1,18 @@
+{
+  "name": "TS13",
+  "file": "Annex B.4/Test signal 13 (combined tone pulses 1 kHz).wav",
+  "method": "Time_varying",
+  "field": "F",
+  "time_skip": null,
+  "calibration_file": "calibration signal sine 1kHz 60dB.wav",
+  "calibration_level_db": 60,
+  "nmax": 9.9919,
+  "n5": 3.4231,
+  "n": null,
+  "ln_phon": null,
+  "n_time_samples": 500,
+  "n_bark_bins": 240,
+  "elapsed_s": 0.105,
+  "exe": "ISO_532-1.exe",
+  "status": "ok"
+}

@@ -1,0 +1,18 @@
+{
+  "name": "TS21",
+  "file": "Annex B.5/Test signal 21 (jackhammer).wav",
+  "method": "Time_varying",
+  "field": "F",
+  "time_skip": null,
+  "calibration_file": "calibration signal sine 1kHz 60dB.wav",
+  "calibration_level_db": 60,
+  "nmax": 9.7339,
+  "n5": 8.9083,
+  "n": null,
+  "ln_phon": null,
+  "n_time_samples": 1300,
+  "n_bark_bins": 240,
+  "elapsed_s": 0.238,
+  "exe": "ISO_532-1.exe",
+  "status": "ok"
+}

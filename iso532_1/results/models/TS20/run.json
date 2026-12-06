@@ -1,0 +1,18 @@
+{
+  "name": "TS20",
+  "file": "Annex B.5/Test signal 20 (shaking coins).wav",
+  "method": "Time_varying",
+  "field": "F",
+  "time_skip": null,
+  "calibration_file": "calibration signal sine 1kHz 60dB.wav",
+  "calibration_level_db": 60,
+  "nmax": 14.9023,
+  "n5": 12.7972,
+  "n": null,
+  "ln_phon": null,
+  "n_time_samples": 1300,
+  "n_bark_bins": 240,
+  "elapsed_s": 0.232,
+  "exe": "ISO_532-1.exe",
+  "status": "ok"
+}
