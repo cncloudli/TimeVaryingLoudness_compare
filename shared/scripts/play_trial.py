@@ -12,9 +12,14 @@ Keys during a pairwise trial:
     r = replay the pair (allowed once)          q = quit and save
 
 The six stimuli are the equal-RMS masters in shared/stimuli/master/:
-    A_L0 A_Lm6 B_L0 B_Lm6 C_L0 C_Lm6
-(A = machine gun, B = hairdryer, C = propeller airplane; L0 = 60 dB SPL RMS
-nominal, Lm6 = 54 dB SPL nominal; file values are sound pressure in Pa.)
+    A_TS17_machinegun_L0 / _Lm6      (A = machine gun)
+    B_TS16_hairdryer_L0  / _Lm6      (B = hairdryer)
+    C_TS14_propeller_L0  / _Lm6      (C = propeller airplane)
+(L0 = 60 dB SPL RMS nominal, Lm6 = 54 dB SPL nominal; file values are
+sound pressure in Pa.)  Source: ISO 532-1 Annex B.5 test signals 17/16/14.
+
+The listener only sees position codes ("first/second sound", "sound 1..6"),
+never the source name or the level.
 
 All responses are appended to shared/data/listening_trials.csv (pairwise) or
 shared/data/ranking_task.csv (ranking).  The playback gain is for the
@@ -41,12 +46,11 @@ except Exception:
 ROOT = Path(__file__).resolve().parents[2]
 MASTER = ROOT / "shared" / "stimuli" / "master"
 DATA = ROOT / "shared" / "data"
-STIMULI = ["A_L0", "A_Lm6", "B_L0", "B_Lm6", "C_L0", "C_Lm6"]
-LABEL = {
-    "A_L0": "A (machine gun, 0 dB)", "A_Lm6": "A (machine gun, -6 dB)",
-    "B_L0": "B (hairdryer, 0 dB)",   "B_Lm6": "B (hairdryer, -6 dB)",
-    "C_L0": "C (propeller, 0 dB)",   "C_Lm6": "C (propeller, -6 dB)",
-}
+STIMULI = [
+    "A_TS17_machinegun_L0", "A_TS17_machinegun_Lm6",
+    "B_TS16_hairdryer_L0", "B_TS16_hairdryer_Lm6",
+    "C_TS14_propeller_L0", "C_TS14_propeller_Lm6",
+]
 FS = 48000
 
 
@@ -146,12 +150,12 @@ def task_pairwise(args) -> None:
               "stim_x", "stim_y", "order", "choice", "rt_ms", "replay", "is_repeat"]
     ensure_csv(out, header)
 
-    print(f"\n=== pairwise task, participant {args.participant} ===")
-    print(f"{len(trials)} trials, gain {args.gain_db:+.1f} dB, device {args.device}"
-          + ("   [DRY RUN: no audio, random answers]" if args.dry_run else ""))
-    print("Keys: 1 = X louder, 2 = Y louder, 3 = same, r = replay once, q = quit\n")
+    print(f"\n=== 两两比较：被试 {args.participant} ===")
+    print(f"共 {len(trials)} 试次，增益 {args.gain_db:+.1f} dB，设备 {args.device}"
+          + ("   [DRY RUN: 无音频，随机作答]" if args.dry_run else ""))
+    print("按键：1 = 第一个更响，2 = 第二个更响，3 = 差不多，r = 重听一次，q = 退出\n")
     if not args.dry_run:
-        wait_key("s", "Press s to start (s = start): ")
+        wait_key("s", "按 s 开始：")
 
     rng = random.Random(args.seed + 1)
     last_block = 0
@@ -160,11 +164,10 @@ def task_pairwise(args) -> None:
         if t["block"] != last_block:
             last_block = t["block"]
             if t["block"] > 1:
-                print(f"\n--- block {t['block']} ---")
+                print(f"\n--- 第 {t['block']} 组 ---")
                 if not args.dry_run:
-                    wait_key("s", "Take a short break. Press s to continue: ")
-        print(f"\n[trial {t['trial']}/{len(trials)}]  "
-              f"{LABEL[t['stim_x']]}   vs   {LABEL[t['stim_y']]}")
+                    wait_key("s", "休息一下，按 s 继续：")
+        print(f"\n[第 {t['trial']}/{len(trials)} 试次]  先后播放两个声音")
         replay = 0
         if args.dry_run:
             k = rng.choice("123")
@@ -175,14 +178,14 @@ def task_pairwise(args) -> None:
                 time.sleep(0.5)
                 play(stim[t["stim_y"]], FS, args.gain_db, args.device)
                 t0 = time.perf_counter()
-                k = wait_key("123rq", "  Your answer (1/2/3, r=replay, q=quit): ")
+                k = wait_key("123rq", "  请作答（1 = 第一个更响，2 = 第二个更响，3 = 差不多；r = 重听，q = 退出）：")
                 rt = (time.perf_counter() - t0) * 1000
                 if k == "r" and replay == 0:
                     replay = 1
-                    print("  (replay)")
+                    print("  （重听一次）")
                     continue
                 if k == "q":
-                    print("\n[quit] progress saved.")
+                    print("\n已保存，退出。")
                     return
                 break
         choice = {"1": "x", "2": "y", "3": "equal"}[k]
@@ -193,7 +196,7 @@ def task_pairwise(args) -> None:
                 t["stim_x"], t["stim_y"], t["order"], choice,
                 f"{rt:.0f}", replay, t["is_repeat"]])
         n_done += 1
-    print(f"\n=== done: {n_done} trials written to {out.relative_to(ROOT)} ===")
+    print(f"\n=== 完成：{n_done} 个试次已写入 {out.relative_to(ROOT)} ===")
 
 
 def task_ranking(args) -> None:
@@ -202,14 +205,14 @@ def task_ranking(args) -> None:
     ensure_csv(out, ["timestamp", "participant", "session", "round", "stimulus",
                      "rank", "order_shown"])
     rng = random.Random(args.seed)
-    print(f"\n=== ranking task, participant {args.participant} ==="
+    print(f"\n=== 排序任务：被试 {args.participant} ==="
           + ("   [DRY RUN]" if args.dry_run else ""))
     for rnd in (1, 2):
         order = STIMULI[:]
         rng.shuffle(order)
-        print(f"\n--- round {rnd} ---  listen to each sound, note its letter+level")
+        print(f"\n--- 第 {rnd} 轮 ---  逐个播放 6 个声音，请记住它们")
         for i, s in enumerate(order, 1):
-            print(f"  [{i}/6] {LABEL[s]}")
+            print(f"  [{i}/6] 第 {i} 个声音")
             if not args.dry_run:
                 play(stim[s], FS, args.gain_db, args.device)
                 time.sleep(0.5)
@@ -217,21 +220,20 @@ def task_ranking(args) -> None:
             ranks = [str(v) for v in rng.sample(range(1, 7), 6)]
         else:
             while True:
-                raw = input("Enter ranks 1-6 for:\n  " +
-                            "\n  ".join(f"{LABEL[s]}" for s in order) +
-                            "\n(space separated, 1 = quietest, 6 = loudest): ").split()
+                raw = input("请给这 6 个声音排序（1 = 最轻，6 = 最响）。\n"
+                            "依次输入第 1~6 个声音的名次（空格分隔）：").split()
                 if len(raw) == 6 and sorted(raw) == [str(i) for i in range(1, 7)]:
                     ranks = raw
                     break
-                print("  invalid input, try again")
+                print("  输入无效，请重试")
         with open(out, "a", encoding="utf-8", newline="") as f:
             for s, r in zip(order, ranks):
                 csv.writer(f).writerow([
                     dt.datetime.now().isoformat(timespec="seconds"),
                     args.participant, args.session, rnd, s, int(r),
                     "|".join(order)])
-        print("  saved.")
-    print(f"\n=== done: {out.relative_to(ROOT)} ===")
+        print("  已保存。")
+    print(f"\n=== 完成：{out.relative_to(ROOT)} ===")
 
 
 def task_calibration(args) -> None:
@@ -247,16 +249,15 @@ def task_calibration(args) -> None:
     w = 0.5 * (1 - np.cos(np.pi * np.arange(n) / n))
     x[:n] *= w
     x[-n:] *= w[::-1]
-    print("\n=== calibration ===")
-    print(f"reference: 1 kHz sine, nominal 60.0 dB SPL rms (0 dBFS = 100 dB SPL)")
-    print(f"device: {args.device}, playback gain {args.gain_db:+.1f} dB")
-    print("Measure the SPL at the ear (artificial ear / SPL meter) while it plays.")
-    print("Adjust the system volume so that the reading is 60.0 dB SPL; then")
-    print("keep that volume for every participant and record it in")
-    print("shared/data/calibration.md\n")
-    wait_key("s", "Press s to play the reference (s = start): ")
+    print("\n=== 声学校准 ===")
+    print("参考信号：1 kHz 正弦，标称 60.0 dB SPL rms（0 dBFS = 100 dB SPL）")
+    print(f"设备：{args.device}，播放增益 {args.gain_db:+.1f} dB")
+    print("播放时用声级计/人工耳测耳道处 SPL。")
+    print("调节系统音量，使读数为 60.0 dB SPL；然后所有被试都保持这个音量，")
+    print("并把结果记到 shared/data/calibration.md\n")
+    wait_key("s", "按 s 播放参考信号：")
     play(x, fs, args.gain_db, args.device)
-    print("done.")
+    print("完成。")
 
 
 def main() -> int:

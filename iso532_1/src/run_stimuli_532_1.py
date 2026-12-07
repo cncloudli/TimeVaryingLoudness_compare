@@ -32,7 +32,11 @@ IN = ROOT / "stimuli" / "in_532_1"
 WORK = ROOT / "work"
 OUT = PROJ / "shared" / "analysis" / "model_single_values_532_1.csv"
 
-STIMULI = ["A_L0", "A_Lm6", "B_L0", "B_Lm6", "C_L0", "C_Lm6"]
+STIMULI = [
+    "A_TS17_machinegun_L0", "A_TS17_machinegun_Lm6",
+    "B_TS16_hairdryer_L0", "B_TS16_hairdryer_Lm6",
+    "C_TS14_propeller_L0", "C_TS14_propeller_Lm6",
+]
 SKIP_S = 0.1
 
 

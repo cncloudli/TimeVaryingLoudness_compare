@@ -51,11 +51,11 @@ FS_MASTER = 48000
 FS_MODEL3 = 32000
 
 SOURCES = [
-    ("A", "TS17", "Test signal 17 (machine gun).wav",
+    ("A", "TS17", "machinegun", "Test signal 17 (machine gun).wav",
      "impulsive", "machine gun, 6 bursts"),
-    ("B", "TS16", "Test signal 16 (hairdryer).wav",
+    ("B", "TS16", "hairdryer", "Test signal 16 (hairdryer).wav",
      "fluctuating broadband", "hairdryer"),
-    ("C", "TS14", "Test signal 14 (propeller-driven airplane).wav",
+    ("C", "TS14", "propeller", "Test signal 14 (propeller-driven airplane).wav",
      "low-frequency / modulated", "propeller-driven airplane"),
 ]
 
@@ -127,7 +127,7 @@ def main() -> int:
         d.mkdir(parents=True, exist_ok=True)
 
     rows = []
-    for tag, ts, fname, category, desc in SOURCES:
+    for tag, ts, slug, fname, category, desc in SOURCES:
         src = SRC / fname
         x, fs = read_wav_mono(src)
         if fs != FS_MASTER:
@@ -139,7 +139,7 @@ def main() -> int:
 
         for lvl_tag, gain_db in (("L0", 0.0), ("Lm6", -LEVEL_STEP)):
             y = seg * 10 ** (gain_db / 20)
-            base = f"{tag}_{lvl_tag}"
+            base = f"{tag}_{ts}_{slug}_{lvl_tag}"
             # ---- master (Pa, 48 kHz, float) ----
             write_wav(MASTER / f"{base}.wav", y, FS_MASTER, "float32")
             # ---- ISO 532-1 input: identical (float = Pa) ----

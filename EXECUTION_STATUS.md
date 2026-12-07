@@ -73,12 +73,12 @@ iso532_3/standards/ISO_532-3/   官方包解压（tv2018.m / TVL 2018/ / code fo
 
 | 代码 | 类别 | 来源（ISO 532-1 Annex B.5） | 时长 | 等 RMS 电平 | 峰值 SPL | 峰均比 |
 | --- | --- | --- | --- | --- | --- | --- |
-| A | 冲击 | TS17 机枪 | 2.5 s | 60.0 dB SPL | 79.1 | 19.1 dB |
-| A_Lm6 | 冲击 | 同上 −6 dB | 2.5 s | 54.0 dB SPL | 73.1 | 19.1 dB |
-| B | 起伏宽带 | TS16 电吹风 | 2.5 s | 60.0 dB SPL | 73.3 | 13.3 dB |
-| B_Lm6 | 起伏宽带 | 同上 −6 dB | 2.5 s | 54.0 dB SPL | 67.3 | 13.3 dB |
-| C | 低频/调制 | TS14 螺旋桨飞机 | 2.5 s | 60.0 dB SPL | 67.8 | 7.8 dB |
-| C_Lm6 | 低频/调制 | 同上 −6 dB | 2.5 s | 54.0 dB SPL | 61.8 | 7.8 dB |
+| `A_TS17_machinegun_L0` | 冲击 | TS17 机枪 | 2.5 s | 60.0 dB SPL | 79.1 | 19.1 dB |
+| `A_TS17_machinegun_Lm6` | 冲击 | 同上 −6 dB | 2.5 s | 54.0 dB SPL | 73.1 | 19.1 dB |
+| `B_TS16_hairdryer_L0` | 起伏宽带 | TS16 电吹风 | 2.5 s | 60.0 dB SPL | 73.3 | 13.3 dB |
+| `B_TS16_hairdryer_Lm6` | 起伏宽带 | 同上 −6 dB | 2.5 s | 54.0 dB SPL | 67.3 | 13.3 dB |
+| `C_TS14_propeller_L0` | 低频/调制 | TS14 螺旋桨飞机 | 2.5 s | 60.0 dB SPL | 67.8 | 7.8 dB |
+| `C_TS14_propeller_Lm6` | 低频/调制 | 同上 −6 dB | 2.5 s | 54.0 dB SPL | 61.8 | 7.8 dB |
 
 产物：
 

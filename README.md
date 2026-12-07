@@ -55,3 +55,4 @@ python shared\scripts\analyze.py
 - 532-3 用 `matlab -batch` 调用，要求 `matlab` 在本机 PATH 上（装 MATLAB 时默认会加）；否则把命令里的 `matlab` 换成本机的 `matlab.exe` 全路径即可。
 - 532-3 的 `tv2018.m` 含 `addpath(genpath(pwd))`，必须在 `iso532_3/standards/ISO_532-3/` 下运行。
 - 听音用 `--gain-db` 只改变播放电平，不影响模型输入（模型永远用母带的 Pa 值）。
+- Windows 终端若中文显示乱码，先执行 `chcp 65001`（脚本按 UTF-8 输出）。
