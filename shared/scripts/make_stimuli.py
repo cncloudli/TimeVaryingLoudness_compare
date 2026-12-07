@@ -134,6 +134,7 @@ def main() -> int:
             raise RuntimeError(f"unexpected sample rate {fs} for {src}")
         s0, s1 = best_window(x, fs, DURATION)
         seg = apply_ramp(x[s0:s1], fs)
+        seg = seg - seg.mean()                     # remove residual DC of the source
         rms = float(np.sqrt(np.mean(seg ** 2)))
         seg = seg * (P_REF * 10 ** (TARGET_DB / 20)) / rms     # now in Pa
 

@@ -86,6 +86,7 @@ iso532_3/standards/ISO_532-3/   官方包解压（tv2018.m / TVL 2018/ / code fo
 - 532-1 输入（同上，float = Pa）：`iso532_1/stimuli/in_532_1/*.wav`
 - 532-3 输入（32 kHz / 双声道 / 24-bit，满刻度正弦 = 100 dB SPL）：`iso532_3/stimuli/in_532_3/*.wav`
 - 清单（窗口位置、RMS、峰值、峰均比、路径）：`shared/stimuli/stimuli_manifest.csv`
+- **输入合规性检查**：`shared/scripts/check_inputs.py` → `shared/analysis/input_compliance.md`（532-1 的 10 项、532-3 的 8 项均 6/6 通过；处理时去掉了源录音残留的直流偏移）
 
 > 计划里原定 3.0 s，实测所选三个技术信号最短为 2.91 s（机枪），故统一改为 **2.5 s**；计划文档已同步修改。
 
