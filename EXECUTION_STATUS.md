@@ -121,7 +121,7 @@ iso532_3/standards/ISO_532-3/   官方包解压（tv2018.m / TVL 2018/ / code fo
 4. **数据锁定后**再跑模型（保持盲法）：
    ```powershell
    python iso532_1\src\run_stimuli_532_1.py
-   & "E:\MATLAB\bin\matlab.exe" -batch "addpath('iso532_3\src'); run_stimuli_532_3"
+   matlab -batch "addpath('iso532_3\src'); run_stimuli_532_3"
    python shared\scripts\merge_model_values.py
    python shared\scripts\analyze.py
    ```

@@ -39,7 +39,7 @@ python shared\scripts\play_trial.py --task ranking --participant P01 --device 4 
 
 # 5) 主观数据锁定后，再跑模型（保持盲法）
 python iso532_1\src\run_stimuli_532_1.py
-& "E:\MATLAB\bin\matlab.exe" -batch "addpath('iso532_3\src'); run_stimuli_532_3"
+matlab -batch "addpath('iso532_3\src'); run_stimuli_532_3"
 python shared\scripts\merge_model_values.py
 python shared\scripts\analyze.py
 ```
@@ -52,5 +52,6 @@ python shared\scripts\analyze.py
 ## 注意
 
 - 532-1 的 exe 只接受只含 `fmt `+`data` 两个块的 WAV（本仓库脚本都会这样写）。
+- 532-3 用 `matlab -batch` 调用，要求 `matlab` 在本机 PATH 上（装 MATLAB 时默认会加）；否则把命令里的 `matlab` 换成本机的 `matlab.exe` 全路径即可。
 - 532-3 的 `tv2018.m` 含 `addpath(genpath(pwd))`，必须在 `iso532_3/standards/ISO_532-3/` 下运行。
 - 听音用 `--gain-db` 只改变播放电平，不影响模型输入（模型永远用母带的 Pa 值）。
