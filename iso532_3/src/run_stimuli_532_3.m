@@ -30,9 +30,8 @@ if isempty(gcp('nocreate'))
     try, parpool('local', 8); catch, end
 end
 
-stimuli = {'A_TS17_machinegun_L0','A_TS17_machinegun_Lm6', ...
-           'B_TS16_hairdryer_L0','B_TS16_hairdryer_Lm6', ...
-           'C_TS14_propeller_L0','C_TS14_propeller_Lm6'};
+stimuli = {'TS14_propeller','TS16_hairdryer','TS19_doorcreak', ...
+           'TS20_coins','TS21_jackhammer','TS23_typewriter'};
 fid = fopen(fullfile(outDir,'model_single_values_532_3.csv'),'w','n','UTF-8');
 fprintf(fid,'stimulus,model,metric,value\n');
 

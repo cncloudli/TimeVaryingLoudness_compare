@@ -7,23 +7,23 @@
 
 | 文件 | fs | 声道 | 编码 | 时长 | RMS (dB SPL) | 峰值 (Pa) | 头部块 | 结论 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A_TS17_machinegun_L0 | 48000 | 1 | FLOAT | 2.500 s | 60.00 | 0.1804 | fmt+data | PASS |
-| A_TS17_machinegun_Lm6 | 48000 | 1 | FLOAT | 2.500 s | 54.00 | 0.0904 | fmt+data | PASS |
-| B_TS16_hairdryer_L0 | 48000 | 1 | FLOAT | 2.500 s | 60.00 | 0.0923 | fmt+data | PASS |
-| B_TS16_hairdryer_Lm6 | 48000 | 1 | FLOAT | 2.500 s | 54.00 | 0.0463 | fmt+data | PASS |
-| C_TS14_propeller_L0 | 48000 | 1 | FLOAT | 2.500 s | 60.00 | 0.0493 | fmt+data | PASS |
-| C_TS14_propeller_Lm6 | 48000 | 1 | FLOAT | 2.500 s | 54.00 | 0.0247 | fmt+data | PASS |
+| TS14_propeller | 48000 | 1 | FLOAT | 2.000 s | 60.00 | 0.0460 | fmt+data | PASS |
+| TS16_hairdryer | 48000 | 1 | FLOAT | 2.000 s | 60.00 | 0.0908 | fmt+data | PASS |
+| TS19_doorcreak | 48000 | 1 | FLOAT | 2.000 s | 60.00 | 0.1105 | fmt+data | PASS |
+| TS20_coins | 48000 | 1 | FLOAT | 2.000 s | 60.00 | 0.2280 | fmt+data | PASS |
+| TS21_jackhammer | 48000 | 1 | FLOAT | 2.000 s | 60.00 | 0.2190 | fmt+data | PASS |
+| TS23_typewriter | 48000 | 1 | FLOAT | 2.000 s | 60.00 | 0.3418 | fmt+data | PASS |
 
 ## ISO 532-3 输入（iso532_3/stimuli/in_532_3/）
 
 | 文件 | fs | 声道 | 编码 | 时长 | 峰值 (dBFS) | 折算 RMS (dB SPL) | L==R | 余量 | 头部块 | 结论 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A_TS17_machinegun_L0 | 32000 | 2 | PCM_24 | 2.500 s | -23.2 | 59.90 | 是 | 23.2 dB | fmt+data | PASS |
-| A_TS17_machinegun_Lm6 | 32000 | 2 | PCM_24 | 2.500 s | -29.2 | 53.90 | 是 | 29.2 dB | fmt+data | PASS |
-| B_TS16_hairdryer_L0 | 32000 | 2 | PCM_24 | 2.500 s | -29.8 | 60.00 | 是 | 29.8 dB | fmt+data | PASS |
-| B_TS16_hairdryer_Lm6 | 32000 | 2 | PCM_24 | 2.500 s | -35.8 | 54.00 | 是 | 35.8 dB | fmt+data | PASS |
-| C_TS14_propeller_L0 | 32000 | 2 | PCM_24 | 2.500 s | -35.2 | 60.00 | 是 | 35.2 dB | fmt+data | PASS |
-| C_TS14_propeller_Lm6 | 32000 | 2 | PCM_24 | 2.500 s | -41.2 | 54.00 | 是 | 41.2 dB | fmt+data | PASS |
+| TS14_propeller | 32000 | 2 | PCM_24 | 2.000 s | -35.8 | 60.00 | 是 | 35.8 dB | fmt+data | PASS |
+| TS16_hairdryer | 32000 | 2 | PCM_24 | 2.000 s | -29.9 | 60.00 | 是 | 29.9 dB | fmt+data | PASS |
+| TS19_doorcreak | 32000 | 2 | PCM_24 | 2.000 s | -28.2 | 60.00 | 是 | 28.2 dB | fmt+data | PASS |
+| TS20_coins | 32000 | 2 | PCM_24 | 2.000 s | -21.7 | 59.99 | 是 | 21.7 dB | fmt+data | PASS |
+| TS21_jackhammer | 32000 | 2 | PCM_24 | 2.000 s | -22.3 | 59.98 | 是 | 22.3 dB | fmt+data | PASS |
+| TS23_typewriter | 32000 | 2 | PCM_24 | 2.000 s | -18.4 | 59.98 | 是 | 18.4 dB | fmt+data | PASS |
 
 ## 逐项结果
 

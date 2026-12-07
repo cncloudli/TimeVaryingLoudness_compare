@@ -22,9 +22,8 @@ IN3 = ROOT / "iso532_3" / "stimuli" / "in_532_3"
 OUT = ROOT / "shared" / "analysis" / "input_compliance.md"
 
 STIMULI = [
-    "A_TS17_machinegun_L0", "A_TS17_machinegun_Lm6",
-    "B_TS16_hairdryer_L0", "B_TS16_hairdryer_Lm6",
-    "C_TS14_propeller_L0", "C_TS14_propeller_Lm6",
+    "TS14_propeller", "TS16_hairdryer", "TS19_doorcreak",
+    "TS20_coins", "TS21_jackhammer", "TS23_typewriter",
 ]
 P_REF = 20e-6
 FULL_SCALE_PA = P_REF * 10 ** (100 / 20) * np.sqrt(2)   # sine peak at 0 dBFS = 100 dB SPL rms
@@ -103,7 +102,7 @@ def check_in3(path: Path, expect_rms_pa: float) -> dict:
 def main() -> int:
     rows, n_fail = [], 0
     for name in STIMULI:
-        target = 60.0 if name.endswith("_L0") else 54.0
+        target = 60.0
         rms_pa = P_REF * 10 ** (target / 20)
         m = check_master_or_in1(MASTER / f"{name}.wav", rms_pa)
         a = check_master_or_in1(IN1 / f"{name}.wav", rms_pa)

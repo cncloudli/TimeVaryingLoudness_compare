@@ -13,12 +13,12 @@ ROOT = Path(__file__).resolve().parents[2]
 MASTER = ROOT / "shared" / "stimuli" / "master"
 OUT = ROOT / "shared" / "analysis" / "fig_stimuli.png"
 
-ITEMS = [("A_TS17_machinegun_L0", "A  machine gun (0 dB)"),
-         ("A_TS17_machinegun_Lm6", "A  machine gun (-6 dB)"),
-         ("B_TS16_hairdryer_L0", "B  hairdryer (0 dB)"),
-         ("B_TS16_hairdryer_Lm6", "B  hairdryer (-6 dB)"),
-         ("C_TS14_propeller_L0", "C  propeller (0 dB)"),
-         ("C_TS14_propeller_Lm6", "C  propeller (-6 dB)")]
+ITEMS = [("TS14_propeller", "TS14 propeller airplane"),
+         ("TS16_hairdryer", "TS16 hairdryer"),
+         ("TS19_doorcreak", "TS19 door creak"),
+         ("TS20_coins", "TS20 shaking coins"),
+         ("TS21_jackhammer", "TS21 jackhammer"),
+         ("TS23_typewriter", "TS23 typewriter")]
 
 
 def envelope(x: np.ndarray, fs: int, win: float = 0.02) -> tuple[np.ndarray, np.ndarray]:

@@ -12,11 +12,14 @@ Keys during a pairwise trial:
     r = replay the pair (allowed once)          q = quit and save
 
 The six stimuli are the equal-RMS masters in shared/stimuli/master/:
-    A_TS17_machinegun_L0 / _Lm6      (A = machine gun)
-    B_TS16_hairdryer_L0  / _Lm6      (B = hairdryer)
-    C_TS14_propeller_L0  / _Lm6      (C = propeller airplane)
-(L0 = 60 dB SPL RMS nominal, Lm6 = 54 dB SPL nominal; file values are
-sound pressure in Pa.)  Source: ISO 532-1 Annex B.5 test signals 17/16/14.
+    TS14_propeller   low-frequency, slowly modulated
+    TS16_hairdryer   steady broadband
+    TS19_doorcreak   tonal, continuously changing
+    TS20_coins       irregular broadband bursts
+    TS21_jackhammer  periodic low-frequency impacts
+    TS23_typewriter  rapid high-frequency transients
+(all 2.0 s, 60 dB SPL RMS nominal; file values are sound pressure in Pa.)
+Source: ISO 532-1 Annex B.5 test signals 14/16/19/20/21/23.
 
 The listener only sees position codes ("first/second sound", "sound 1..6"),
 never the source name or the level.
@@ -47,9 +50,8 @@ ROOT = Path(__file__).resolve().parents[2]
 MASTER = ROOT / "shared" / "stimuli" / "master"
 DATA = ROOT / "shared" / "data"
 STIMULI = [
-    "A_TS17_machinegun_L0", "A_TS17_machinegun_Lm6",
-    "B_TS16_hairdryer_L0", "B_TS16_hairdryer_Lm6",
-    "C_TS14_propeller_L0", "C_TS14_propeller_Lm6",
+    "TS14_propeller", "TS16_hairdryer", "TS19_doorcreak",
+    "TS20_coins", "TS21_jackhammer", "TS23_typewriter",
 ]
 FS = 48000
 

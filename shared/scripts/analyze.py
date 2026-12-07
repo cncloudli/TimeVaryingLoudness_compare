@@ -36,9 +36,8 @@ ANA = ROOT / "shared" / "analysis"
 ANA.mkdir(parents=True, exist_ok=True)
 
 STIMULI = [
-    "A_TS17_machinegun_L0", "A_TS17_machinegun_Lm6",
-    "B_TS16_hairdryer_L0", "B_TS16_hairdryer_Lm6",
-    "C_TS14_propeller_L0", "C_TS14_propeller_Lm6",
+    "TS14_propeller", "TS16_hairdryer", "TS19_doorcreak",
+    "TS20_coins", "TS21_jackhammer", "TS23_typewriter",
 ]
 
 
@@ -166,9 +165,9 @@ def load_model_values() -> dict[tuple[str, str], dict[str, float]]:
 def demo_trials() -> list[dict]:
     """Synthetic data for a dry run (strong level effect + weak spectrum effect)."""
     rng = np.random.default_rng(1)
-    strength = {"A_TS17_machinegun_L0": 0.0, "A_TS17_machinegun_Lm6": -0.7,
-                "B_TS16_hairdryer_L0": 0.55, "B_TS16_hairdryer_Lm6": -0.15,
-                "C_TS14_propeller_L0": 0.30, "C_TS14_propeller_Lm6": -0.40}
+    strength = {"TS14_propeller": 0.0, "TS16_hairdryer": -0.7,
+                "TS19_doorcreak": 0.55, "TS20_coins": -0.15,
+                "TS21_jackhammer": 0.30, "TS23_typewriter": -0.40}
     trials = []
     for part in ["P01", "P02", "P03"]:
         for a, b in itertools.combinations(STIMULI, 2):

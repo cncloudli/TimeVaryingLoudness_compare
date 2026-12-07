@@ -33,9 +33,12 @@
 
 | 代码 | 类别 | 来源 | 时长 | 电平 |
 | --- | --- | --- | --- | --- |
-| A_TS17_machinegun_L0 / _Lm6 | 冲击（机枪） | ISO 532-1 Annex B.5 TS17 | 2.5 s | 60 / 54 dB SPL（等 RMS） |
-| B_TS16_hairdryer_L0 / _Lm6 | 起伏宽带（电吹风） | TS16 | 2.5 s | 60 / 54 dB SPL |
-| C_TS14_propeller_L0 / _Lm6 | 低频/调制（螺旋桨飞机） | TS14 | 2.5 s | 60 / 54 dB SPL |
+| `TS14_propeller` | 低频/慢调制（螺旋桨飞机） | ISO 532-1 Annex B.5 TS14 | 2.0 s | 60 dB SPL（等 RMS） |
+| `TS16_hairdryer` | 稳态宽带（电吹风） | TS16 | 2.0 s | 60 dB SPL |
+| `TS19_doorcreak` | 音调性/慢变化（门吱呀） | TS19 | 2.0 s | 60 dB SPL |
+| `TS20_coins` | 不规则宽带瞬态（硬币） | TS20 | 2.0 s | 60 dB SPL |
+| `TS21_jackhammer` | 周期性低频冲击（破碎锤） | TS21 | 2.0 s | 60 dB SPL |
+| `TS23_typewriter` | 快速高频瞬态（打字机） | TS23 | 2.0 s | 60 dB SPL |
 
 - 母带：`shared/stimuli/master/`；清单：`shared/stimuli/stimuli_manifest.csv`。
 - 等 RMS 归一化 + 100 ms 升余弦斜坡；峰均比与峰值 SPL 见清单。
