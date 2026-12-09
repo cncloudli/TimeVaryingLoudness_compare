@@ -242,7 +242,7 @@ def task_calibration(args) -> None:
     """Play a 1 kHz reference tone so that the chain can be measured."""
     import sounddevice as sd
     fs = FS
-    dur = 3.0
+    dur = args.cal_seconds
     t = np.arange(int(fs * dur)) / fs
     # nominal 60 dB SPL sine under the 0 dBFS = 100 dB SPL convention
     p_rms = 20e-6 * 10 ** (60 / 20)
@@ -251,15 +251,20 @@ def task_calibration(args) -> None:
     w = 0.5 * (1 - np.cos(np.pi * np.arange(n) / n))
     x[:n] *= w
     x[-n:] *= w[::-1]
+    peak_dbfs = 20 * np.log10(np.max(np.abs(x)) / (20e-6 * 10 ** (100 / 20) * np.sqrt(2)))
     print("\n=== 声学校准 ===")
-    print("参考信号：1 kHz 正弦，标称 60.0 dB SPL rms（0 dBFS = 100 dB SPL）")
-    print(f"设备：{args.device}，播放增益 {args.gain_db:+.1f} dB")
-    print("播放时用声级计/人工耳测耳道处 SPL。")
-    print("调节系统音量，使读数为 60.0 dB SPL；然后所有被试都保持这个音量，")
-    print("并把结果记到 shared/data/calibration.md\n")
-    wait_key("s", "按 s 播放参考信号：")
-    play(x, fs, args.gain_db, args.device)
-    print("完成。")
+    print("参考信号：1 kHz 正弦，0.02 Pa rms，按文件约定 = 60.0 dB SPL rms")
+    print(f"数字电平：峰值 {peak_dbfs:.1f} dBFS（余量 {-peak_dbfs:.1f} dB，--gain-db 不要超过这个余量-2 dB）")
+    print(f"设备：{args.device}，播放增益 {args.gain_db:+.1f} dB（只影响余量，不改变目标读数）")
+    print(f"播放 {args.cal_repeat} 次，每次 {dur:.0f} s。")
+    print("用声级计/人工耳在耳道处测：调系统音量，使读数 = 60.0 dB SPL。")
+    print("达到后保持 系统音量、--gain-db、耳机与佩戴位置 不变，")
+    print("并把设备/音量/实测值记到 shared/data/calibration.md\n")
+    wait_key("s", "按 s 开始播放：")
+    for _ in range(max(1, args.cal_repeat)):
+        play(x, fs, args.gain_db, args.device)
+        time.sleep(0.3)
+    print("完成。若读数偏差 > 1 dB，调系统音量后重新运行本命令。")
 
 
 def main() -> int:
@@ -273,6 +278,10 @@ def main() -> int:
                     help="sounddevice output device id or name")
     ap.add_argument("--seed", type=int, default=20261205)
     ap.add_argument("--list-devices", action="store_true")
+    ap.add_argument("--cal-seconds", type=float, default=5.0,
+                    help="duration of the calibration tone (s)")
+    ap.add_argument("--cal-repeat", type=int, default=3,
+                    help="how many times the calibration tone is played")
     ap.add_argument("--dry-run", action="store_true",
                     help="no audio, random answers; writes _selftest_*.csv")
     args = ap.parse_args()
