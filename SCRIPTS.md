@@ -75,6 +75,7 @@ python shared\scripts\play_trial.py --task ranking  --participant P01 --device 4
 - 按键 `1` = 第一个更响，`2` = 第二个更响，`3` = 差不多，`r` = 重听一次，`q` = 退出并保存。
 - 屏幕只显示"第一个/第二个声音""第 1~6 个声音"，不显示声源与电平。
 - 数据是**追加**写入；同一被试不要重复跑同一场（会重复记录）。
+- **播放配置**：`--task calibration` 结束时会自动把 `device` 与 `gain_db` 写入 `shared/data/playback_config.json`；之后的 `pairwise` / `ranking` 不写这两个参数也会自动沿用。校准后如果想换设备/增益，必须**重新校准**（目标读数仍是 60.0 dB SPL）。`--no-save-config` 可关闭自动保存。
 
 ---
 

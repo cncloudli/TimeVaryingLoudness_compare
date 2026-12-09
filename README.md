@@ -33,10 +33,11 @@ python shared\scripts\play_trial.py --list-devices
 python shared\scripts\play_trial.py --task calibration --device 4 --gain-db 20
 
 # 3) 两两比较（每人 60 试次 = 2 轮，约 10–12 分钟）
-python shared\scripts\play_trial.py --task pairwise --participant P01 --device 4 --gain-db 20
+#    校准后 device/gain 已存入 playback_config.json，无需再写
+python shared\scripts\play_trial.py --task pairwise --participant P01
 
 # 4) 排序任务（两轮）
-python shared\scripts\play_trial.py --task ranking --participant P01 --device 4 --gain-db 20
+python shared\scripts\play_trial.py --task ranking --participant P01
 
 # 5) 主观数据锁定后，再跑模型（保持盲法）
 python iso532_1\src\run_stimuli_532_1.py

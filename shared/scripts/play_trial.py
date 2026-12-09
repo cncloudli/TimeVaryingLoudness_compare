@@ -49,6 +49,7 @@ except Exception:
 ROOT = Path(__file__).resolve().parents[2]
 MASTER = ROOT / "shared" / "stimuli" / "master"
 DATA = ROOT / "shared" / "data"
+CONFIG = DATA / "playback_config.json"
 STIMULI = [
     "TS14_propeller", "TS16_hairdryer", "TS19_doorcreak",
     "TS20_coins", "TS21_jackhammer", "TS23_typewriter",
@@ -148,6 +149,23 @@ def ensure_csv(path: Path, header: list[str]) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "w", encoding="utf-8", newline="") as f:
             csv.writer(f).writerow(header)
+
+
+def load_config() -> dict:
+    """Playback settings saved after calibration (device + gain)."""
+    if CONFIG.exists():
+        try:
+            return json.loads(CONFIG.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+    return {}
+
+
+def save_config(device, gain_db: float) -> None:
+    CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    CONFIG.write_text(json.dumps({"device": device, "gain_db": float(gain_db)},
+                                 ensure_ascii=False, indent=2),
+                      encoding="utf-8")
 
 
 def task_pairwise(args) -> None:
@@ -273,6 +291,11 @@ def task_calibration(args) -> None:
         play(x, fs, args.gain_db, args.device)
         time.sleep(0.3)
     print("完成。若读数偏差 > 1 dB，调系统音量后重新运行本命令。")
+    if not args.no_save_config:
+        save_config(args.device, args.gain_db)
+        print(f"已保存播放配置：device={args.device}, gain={args.gain_db:+.1f} dB"
+              f" → {CONFIG.relative_to(ROOT)}")
+        print("之后的 pairwise / ranking 不写 --device / --gain-db 也会自动用这套配置。")
 
 
 def main() -> int:
@@ -281,9 +304,10 @@ def main() -> int:
                     default="pairwise")
     ap.add_argument("--participant", default="P00")
     ap.add_argument("--session", default="1")
-    ap.add_argument("--gain-db", type=float, default=0.0)
+    ap.add_argument("--gain-db", type=float, default=None,
+                    help="playback gain in dB (default: from playback_config.json, else 0)")
     ap.add_argument("--device", default=None,
-                    help="sounddevice output device id or name")
+                    help="sounddevice output device id or name (default: from playback_config.json)")
     ap.add_argument("--seed", type=int, default=20261205)
     ap.add_argument("--reps", type=int, default=2,
                     help="repetitions of the 30 ordered trials (default 2 -> 60 trials)")
@@ -292,6 +316,8 @@ def main() -> int:
                     help="duration of the calibration tone (s)")
     ap.add_argument("--cal-repeat", type=int, default=3,
                     help="how many times the calibration tone is played")
+    ap.add_argument("--no-save-config", action="store_true",
+                    help="do not write the playback config after calibration")
     ap.add_argument("--dry-run", action="store_true",
                     help="no audio, random answers; writes _selftest_*.csv")
     args = ap.parse_args()
@@ -300,6 +326,15 @@ def main() -> int:
         import sounddevice as sd
         print(sd.query_devices())
         return 0
+
+    cfg = load_config()
+    if args.device is None:
+        args.device = cfg.get("device")
+    if args.gain_db is None:
+        args.gain_db = float(cfg.get("gain_db", 0.0))
+    if cfg and args.task != "calibration":
+        print(f"[playback config] device={args.device}, gain={args.gain_db:+.1f} dB "
+              f"({CONFIG.relative_to(ROOT)})")
 
     if args.task == "pairwise":
         task_pairwise(args)
