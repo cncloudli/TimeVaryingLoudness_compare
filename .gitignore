@@ -24,6 +24,9 @@ iso532_3/results/models/*/result.mat
 # dry-run / self-test data
 shared/data/_selftest_*
 
+# playback settings saved on the lab machine (device index is machine-specific)
+shared/data/playback_config.json
+
 # ============================================================
 # MSVC build artefacts (created when the ISO 532-1 solution
 # is opened or built under .../Annex A.4)
