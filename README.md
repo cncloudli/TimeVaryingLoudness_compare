@@ -4,12 +4,13 @@ ISO 532-1（Zwicker 时变响度）与 ISO 532-3（Moore-Glasberg-Schlittenlache
 
 课程作业：心理声学与听觉计算模型（课件第 25 面「作业」），截止 12 月 16 日 24:00。
 
-## 先看这两个文件
+## 先看这三个文件
 
 | 文件 | 内容 |
 | --- | --- |
 | `实验计划_ISO532-1_vs_ISO532-3.md` | 完整实验计划（目标、三阶段方案、输入规范、校验判据、刺激设计、统计分析、时间表） |
 | `EXECUTION_STATUS.md` | **当前进度**：已完成什么、结果如何、下一步在实验室做什么 |
+| `SCRIPTS.md` | **所有脚本的用法**（刺激、听音、两标准运行/校验、模型收集、分析） |
 
 ## 目录
 
@@ -31,7 +32,7 @@ python shared\scripts\play_trial.py --list-devices
 # 2) 声学校准（用声级计/人工耳测 60 dB SPL，结果填 shared\data\calibration.md）
 python shared\scripts\play_trial.py --task calibration --device 4 --gain-db 20
 
-# 3) 两两比较（每人 33 试次，约 8 分钟）
+# 3) 两两比较（每人 60 试次 = 2 轮，约 10–12 分钟）
 python shared\scripts\play_trial.py --task pairwise --participant P01 --device 4 --gain-db 20
 
 # 4) 排序任务（两轮）

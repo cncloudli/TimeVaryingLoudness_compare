@@ -119,18 +119,24 @@ def wait_key(allowed: str, prompt: str) -> str:
 
 
 # --------------------------------------------------------------------------
-def build_trials(seed: int, n_repeat: int = 3):
+def build_trials(seed: int, reps: int = 2):
+    """All 15 pairs in both orders (30 ordered trials) x `reps` repetitions.
+
+    With few participants (course condition: two group members), reliability
+    comes from repeating the whole set rather than from many listeners;
+    `reps=2` gives 60 trials (~10-12 min), `reps=1` gives 30.
+    """
     pairs = [(a, b) for i, a in enumerate(STIMULI) for b in STIMULI[i + 1:]]
-    trials = []
+    base = []
     for k, (a, b) in enumerate(pairs, 1):
-        trials.append(dict(pair_id=k, stim_x=a, stim_y=b, order="AB", is_repeat=0))
-        trials.append(dict(pair_id=k, stim_x=b, stim_y=a, order="BA", is_repeat=0))
+        base.append(dict(pair_id=k, stim_x=a, stim_y=b, order="AB", is_repeat=0))
+        base.append(dict(pair_id=k, stim_x=b, stim_y=a, order="BA", is_repeat=0))
     rng = random.Random(seed)
-    reps = rng.sample(trials, n_repeat)
-    for t in reps:
-        trials.append(dict(pair_id=t["pair_id"], stim_x=t["stim_x"],
-                           stim_y=t["stim_y"], order=t["order"], is_repeat=1))
-    rng.shuffle(trials)
+    trials = []
+    for _ in range(max(1, reps)):
+        block = [dict(t) for t in base]
+        rng.shuffle(block)
+        trials += block
     for i, t in enumerate(trials, 1):
         t["trial"] = i
         t["block"] = (i - 1) // 11 + 1
@@ -146,10 +152,12 @@ def ensure_csv(path: Path, header: list[str]) -> None:
 
 def task_pairwise(args) -> None:
     stim = {} if args.dry_run else load_stimuli()
-    trials = build_trials(args.seed)
+    trials = build_trials(args.seed, args.reps)
     out = DATA / ("_selftest_trials.csv" if args.dry_run else "listening_trials.csv")
     header = ["timestamp", "participant", "session", "trial", "block", "pair_id",
               "stim_x", "stim_y", "order", "choice", "rt_ms", "replay", "is_repeat"]
+    if args.dry_run:
+        out.unlink(missing_ok=True)              # dry runs must not accumulate
     ensure_csv(out, header)
 
     print(f"\n=== 两两比较：被试 {args.participant} ===")
@@ -277,6 +285,8 @@ def main() -> int:
     ap.add_argument("--device", default=None,
                     help="sounddevice output device id or name")
     ap.add_argument("--seed", type=int, default=20261205)
+    ap.add_argument("--reps", type=int, default=2,
+                    help="repetitions of the 30 ordered trials (default 2 -> 60 trials)")
     ap.add_argument("--list-devices", action="store_true")
     ap.add_argument("--cal-seconds", type=float, default=5.0,
                     help="duration of the calibration tone (s)")

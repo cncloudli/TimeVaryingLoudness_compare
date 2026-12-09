@@ -100,19 +100,41 @@ def bt_fit(W: np.ndarray, N: np.ndarray, iters: int = 5000) -> np.ndarray:
 
 
 def bootstrap(trials: list[dict], items: list[str], n_boot: int = 1000,
-              seed: int = 7) -> np.ndarray:
+              seed: int = 7, unit: str = "auto") -> tuple[np.ndarray, str]:
+    """Bootstrap the BT strengths.
+
+    unit="participant" resamples listeners (needs >=3 to be meaningful);
+    unit="trial" resamples trials.  With the course design (2 listeners) the
+    participant-level bootstrap would be degenerate, so "auto" uses trials
+    when there are fewer than 3 participants.  The returned unit tells the
+    report which noise source the CI reflects.
+    """
     rng = np.random.default_rng(seed)
     parts = sorted({t["participant"] for t in trials})
+    if unit == "auto":
+        unit = "participant" if len(parts) >= 3 else "trial"
+    if unit == "participant" and len(parts) < 2:
+        unit = "trial"
     boot = []
     for _ in range(n_boot):
-        if len(parts) > 1:
+        if unit == "participant":
             pick = rng.choice(parts, size=len(parts), replace=True)
             sample = [t for p in pick for t in trials if t["participant"] == p]
         else:
             sample = [trials[i] for i in rng.integers(0, len(trials), len(trials))]
         W, N = wins_matrix(sample, items)
         boot.append(bt_fit(W, N))
-    return np.array(boot)          # (n_boot, n_items)
+    return np.array(boot), unit          # (n_boot, n_items), unit
+
+
+def per_participant(trials: list[dict], items: list[str]) -> dict[str, dict]:
+    """BT scale fitted separately for every listener (descriptive)."""
+    out = {}
+    for p in sorted({t["participant"] for t in trials}):
+        sub = [t for t in trials if t["participant"] == p]
+        W, N = wins_matrix(sub, items)
+        out[p] = {"bt": bt_fit(W, N), "n_trials": len(sub)}
+    return out
 
 
 def ranking_spearman(trials: list[dict], bt: np.ndarray, items: list[str]) -> float | None:
@@ -169,20 +191,24 @@ def demo_trials() -> list[dict]:
                 "TS19_doorcreak": 0.55, "TS20_coins": -0.15,
                 "TS21_jackhammer": 0.30, "TS23_typewriter": -0.40}
     trials = []
-    for part in ["P01", "P02", "P03"]:
-        for a, b in itertools.combinations(STIMULI, 2):
-            for x, y in ((a, b), (b, a)):
-                diff = strength[x] - strength[y]
-                p = 1 / (1 + math.exp(-2.5 * diff))
-                trials.append(dict(participant=part, stim_x=x, stim_y=y,
-                                   choice="x" if rng.random() < p else "y",
-                                   is_repeat=0, order="AB" if x == a else "BA"))
+    for part in ["P01", "P02"]:
+        for _ in range(2):                       # two repetitions, as in the real design
+            for a, b in itertools.combinations(STIMULI, 2):
+                for x, y in ((a, b), (b, a)):
+                    diff = strength[x] - strength[y]
+                    p = 1 / (1 + math.exp(-2.5 * diff))
+                    trials.append(dict(participant=part, stim_x=x, stim_y=y,
+                                       choice="x" if rng.random() < p else "y",
+                                       is_repeat=0, order="AB" if x == a else "BA"))
     return trials
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--demo", action="store_true", help="run on synthetic data")
+    ap.add_argument("--bootstrap-unit", choices=["auto", "participant", "trial"],
+                    default="auto",
+                    help="resample listeners or trials (auto: listeners if >=3)")
     args = ap.parse_args()
 
     trials = demo_trials() if args.demo else load_trials(DATA / "listening_trials.csv")
@@ -193,7 +219,7 @@ def main() -> int:
     items = [s for s in STIMULI if any(s in (t["stim_x"], t["stim_y"]) for t in trials)]
     W, N = wins_matrix(trials, items)
     bt = bt_fit(W, N)
-    boot = bootstrap(trials, items)
+    boot, boot_unit = bootstrap(trials, items, unit=args.bootstrap_unit)
     lo = np.percentile(boot, 2.5, axis=0)
     hi = np.percentile(boot, 97.5, axis=0)
 
@@ -205,7 +231,10 @@ def main() -> int:
     n_tri = len(trials)
     n_eq = sum(1 for t in trials if t["choice"] == "equal")
     lines += [f"- participants: {n_part}", f"- trials: {n_tri} "
-              f"(ties: {n_eq}, {100*n_eq/n_tri:.1f}%)", ""]
+              f"(ties: {n_eq}, {100*n_eq/n_tri:.1f}%)",
+              f"- bootstrap unit: {boot_unit} "
+              f"({'listeners' if boot_unit == 'participant' else 'trials'}) "
+              f"- the CI reflects {'between-listener' if boot_unit == 'participant' else 'trial-level'} variance only", ""]
     lines += ["## Bradley-Terry loudness scale (higher = louder)", "",
               "| rank | stimulus | strength | 95% CI |", "| --- | --- | --- | --- |"]
     for k, i in enumerate(order, 1):
@@ -218,6 +247,21 @@ def main() -> int:
         stab.append(float(np.mean(ranks[:, k] == i)))
     lines += ["", "Bootstrap share of resamples in which the item kept the same rank: "
               + ", ".join(f"{items[i]} {100*s:.0f}%" for i, s in zip(order, stab)), ""]
+
+    # per-listener scales (important when there are only a few listeners)
+    pp = per_participant(trials, items)
+    lines += ["## Per-listener scale", "",
+              "| listener | trials | order (loudest -> quietest) |", "| --- | --- | --- |"]
+    for p, d in pp.items():
+        o = " < ".join(items[i] for i in np.argsort(-d["bt"]))
+        lines.append(f"| {p} | {d['n_trials']} | {o} |")
+    if len(pp) == 2:
+        from scipy.stats import spearmanr
+        ps = list(pp)
+        rho, pval = spearmanr(np.log(pp[ps[0]]["bt"]), np.log(pp[ps[1]]["bt"]))
+        lines += ["", f"Spearman rho between the two listeners' scales: {rho:.3f} "
+                  f"(p = {pval:.3f})"]
+    lines += [""]
 
     # model comparison
     models = load_model_values()

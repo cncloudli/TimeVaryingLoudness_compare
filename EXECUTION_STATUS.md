@@ -111,7 +111,7 @@ iso532_3/standards/ISO_532-3/   官方包解压（tv2018.m / TVL 2018/ / code fo
 
 | 脚本 | 作用 | 状态 |
 | --- | --- | --- |
-| `shared/scripts/play_trial.py` | 校准 / 两两比较 / 排序三种模式，键盘作答，自动写 CSV | `--dry-run` 已跑通 33 试次流程与 CSV；`--list-devices`、`--task calibration` 可用 |
+| `shared/scripts/play_trial.py` | 校准 / 两两比较 / 排序三种模式，键盘作答，自动写 CSV | `--dry-run` 已跑通 60 试次（`--reps 2`）流程与 CSV；`--list-devices`、`--task calibration` 可用 |
 | `shared/scripts/analyze.py` | Bradley-Terry 主观尺度 + 模型一致性（Spearman/Kendall/配对一致率）+ bootstrap CI + 图 | `--demo` 与真实 CSV 均已跑通 |
 | `shared/scripts/merge_model_values.py` | 合并两模型单值表 | 就绪 |
 | `iso532_1/src/run_stimuli_532_1.py` | 6 个刺激的 N5/Nmax/能量平均/立方平均 | 就绪（未跑，见 §4） |
@@ -131,7 +131,7 @@ iso532_3/standards/ISO_532-3/   官方包解压（tv2018.m / TVL 2018/ / code fo
    - 用声级计/人工耳测耳道处 SPL，调系统音量使读数 = 60.0 dB SPL；
    - 把结果填进 `shared/data/calibration.md`（含 532-3 的 ff/df/ed 选择依据）。
    - 没有测量设备：固定音量，记录"名义电平"，并在报告中声明绝对 SPL 未知。
-2. **招募 ≥ 10 名被试**（建议 12–16），自述听力正常、无耳科病史。
+2. **两名组员互测**（一人主试、一人被试，然后交换）；自述听力正常、无耳科病史。每人 `--reps 2`（60 试次）。
 3. **正式听音**（每人约 10–12 min）
    - 两两比较：`python shared/scripts/play_trial.py --task pairwise --participant P01 --device <编号> --gain-db <增益>`
    - 排序：`python shared/scripts/play_trial.py --task ranking --participant P01 ...`
