@@ -95,6 +95,11 @@ idx out  default  48k  44k  host API         name
 - 校准确定的是 **device + gain + 系统音量 + 耳机** 这条整链；这四项必须固定，换任何一个都要重新校准到 60.0 dB。
 - 校准结束会把 `device` 与 `gain_db` 写入 `shared/data/playback_config.json`；之后 `pairwise` / `ranking` 不写这两个参数也会自动沿用（`--no-save-config` 可关闭）。
 - 改了 gain 或系统音量 → 重跑校准命令，确认读数仍是 60.0。
+- **换设备时配置怎么变**：
+  - 只有 `--task calibration` 结束时会**覆盖**配置（写入新的 device 与 gain）；
+  - 在 `pairwise` / `ranking` 里临时写 `--device 20` **不会**更新配置，只对当次有效；
+  - 所以换声卡/换耳机后的正确顺序是：`--list-devices` 看新编号 → 用新编号**重新校准**（自动覆盖配置）→ 之后的命令继续不写参数。
+  - 如果配置里的旧设备已经不存在，脚本会**直接报错退出**（不会偷偷换到别的设备播），并按提示重新 `--list-devices` + 校准，或删除 `playback_config.json`。
 
 ## 脚本清单与用法
 

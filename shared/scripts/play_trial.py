@@ -404,7 +404,12 @@ def main() -> int:
             api = sd.query_hostapis(info["hostapi"])["name"]
             print(f"[device] {info['name']} | {api} | default fs {info['default_samplerate']:.0f} Hz")
         except Exception as e:
-            print(f"[device] 无法查询输出设备（{e}）；用 --list-devices 查看可用编号")
+            print(f"[error] 输出设备 {args.device!r} 不可用：{e}")
+            print("        插拔过声卡/重启后设备编号可能变化。请：")
+            print("          1) python shared\\scripts\\play_trial.py --list-devices")
+            print("          2) 重新校准（会自动覆盖 playback_config.json）")
+            print("        或删除 shared\\data\\playback_config.json 后重来。")
+            return 2
 
     if args.task == "pairwise":
         task_pairwise(args)

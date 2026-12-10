@@ -1,0 +1,3 @@
+timestamp,participant,session,trial,block,pair_id,stim_x,stim_y,order,choice,rt_ms,replay,is_repeat
+2026-12-10T14:43:40,P01,1,1,1,4,TS21_jackhammer,TS14_propeller,BA,x,5643,0,0
+2026-12-10T14:43:45,P01,1,2,1,3,TS14_propeller,TS20_coins,AB,y,546,0,0
