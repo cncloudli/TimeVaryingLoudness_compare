@@ -323,7 +323,7 @@ def task_ranking(args) -> None:
             print(f"  [{i}/6] 第 {i} 个声音")
             if not args.dry_run:
                 play(stim[s], FS, args.gain_db, args.device)
-                time.sleep(args.isi)
+                time.sleep(args.rank_isi)
 
     print(f"\n=== 排序任务：被试 {args.participant} ==="
           + ("   [DRY RUN]" if args.dry_run else ""))
@@ -418,6 +418,8 @@ def main() -> int:
                     help="trials per block before a break (default 10)")
     ap.add_argument("--post-pause", type=float, default=0.5,
                     help="pause after a key press before continuing (s)")
+    ap.add_argument("--rank-isi", type=float, default=1.0,
+                    help="gap between the six ranking sounds (s), first play and replay")
     ap.add_argument("--isi", type=float, default=1.0,
                     help="silent gap between the two sounds (s)")
     ap.add_argument("--max-replay", type=int, default=1,
