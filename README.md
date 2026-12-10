@@ -199,7 +199,7 @@ python shared\scripts\play_trial.py --task ranking  --participant P01
 | `stim_x` / `stim_y` | 该试次**第一个 / 第二个**播放的刺激文件名（真实名称，分析用） |
 | `order` | `AB` / `BA`：该对刺激按文件名顺序还是反序播放（每个 `pair_id` 各出现一次 AB、一次 BA） |
 | `choice` | 被试判断：`x`（第一个更响）/ `y`（第二个更响）/ `equal`（差不多） |
-| `rt_ms` | 反应时（毫秒，从第二个声音播完到按键；重听后重新计时） |
+| `rt_ms` | 反应时（毫秒，从第二个声音播完到按键瞬间；不含按键后的停顿；重听后重新计时） |
 | `replay` | 该试次按了几次 `r` 重听（0…`--max-replay`） |
 | `is_repeat` | 保留列，**当前恒为 0**（早期的"额外 3 个重复试次"已取消，重复改由 `--reps` 控制） |
 
