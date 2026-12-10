@@ -69,11 +69,12 @@ def load_stimuli() -> dict[str, np.ndarray]:
     return out
 
 
-def pick_device(arg: str | None):
-    import sounddevice as sd
+def pick_device(arg):
     if arg is None:
         return None
-    return int(arg) if arg.isdigit() else arg
+    if isinstance(arg, int):
+        return arg
+    return int(arg) if str(arg).isdigit() else arg
 
 
 def list_devices() -> None:
