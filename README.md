@@ -337,6 +337,26 @@ python shared\scripts\analyze.py --bootstrap-unit trial     # 强制按试次重
 - 内容：Bradley-Terry 主观尺度（含 95% CI）、分人尺度、两听者一致性、模型配对一致率 / Spearman / Kendall
 - 2 人设计下 bootstrap 自动按**试次**重抽样（`--bootstrap-unit auto`）
 
+#### `sensitivity.py` — 敏感性分析（计划 §7.4）
+
+先跑变体（单值表写到 `model_single_values_532_1_<tag>.csv` / `..._532_3_<tag>.csv`，基础表不受影响）：
+
+```powershell
+# 532-1：声场 D；电平 ±10 dB（float Pa 缩放，写进 work/，不改 stimuli/）
+python iso532_1\src\run_stimuli_532_1.py --field D --tag D_z0
+python iso532_1\src\run_stimuli_532_1.py --level-db -10 --tag F_m10
+python iso532_1\src\run_stimuli_532_1.py --level-db +10 --tag F_p10
+
+# 532-3：传递函数 df / ed；电平 ±10 dB（用 dBMax 平移，不重新量化）
+matlab -batch "addpath('iso532_3\src'); run_stimuli_532_3('df_32000.mat',0,'df_z0'); run_stimuli_532_3('ed_32000.mat',0,'ed_z0'); run_stimuli_532_3('ff_32000.mat',-10,'ff_m10'); run_stimuli_532_3('ff_32000.mat',+10,'ff_p10')"
+
+python shared\scripts\sensitivity.py
+```
+
+- 输入：上面这些变体表 + `bt_scale.csv`（由 `analyze.py` 生成）；主指标取 532-1 的 N5、532-3 的 LTmax
+- 输出：`shared/analysis/sensitivity.md`、`sensitivity.csv`
+- 内容：每个条件相对基准的排序 Kendall τ，以及与该主观 BT 尺度的 ρ / 配对一致率 / 量程
+
 ### 六、实现校验（只在需要复查时跑）
 
 ```powershell

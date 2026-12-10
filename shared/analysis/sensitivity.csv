@@ -1,0 +1,10 @@
+model,metric,condition,tau_vs_base,rho,rho_p,agree,span,order
+ISO532-1,N5,基准：自由场 F，60 dB,1.0,0.371,0.468,10/15,4.79,jackhammer > typewriter > coins > hairdryer > doorcreak > propeller
+ISO532-1,N5,扩散场 D，60 dB,0.867,0.257,0.623,9/15,5.11,typewriter > jackhammer > coins > hairdryer > doorcreak > propeller
+ISO532-1,N5,自由场 F，50 dB,0.867,0.257,0.623,9/15,6.53,typewriter > jackhammer > coins > hairdryer > doorcreak > propeller
+ISO532-1,N5,自由场 F，70 dB,1.0,0.371,0.468,10/15,3.85,jackhammer > typewriter > coins > hairdryer > doorcreak > propeller
+ISO532-3,LTmax,基准：ff，60 dB,1.0,0.714,0.111,11/15,7.88,jackhammer > hairdryer > coins > typewriter > doorcreak > propeller
+ISO532-3,LTmax,df，60 dB,1.0,0.714,0.111,11/15,8.3,jackhammer > hairdryer > coins > typewriter > doorcreak > propeller
+ISO532-3,LTmax,ed，60 dB,0.6,0.943,0.005,14/15,6.87,coins > hairdryer > jackhammer > typewriter > doorcreak > propeller
+ISO532-3,LTmax,ff，50 dB,0.867,0.486,0.329,10/15,13.67,jackhammer > hairdryer > typewriter > coins > doorcreak > propeller
+ISO532-3,LTmax,ff，70 dB,1.0,0.714,0.111,11/15,5.48,jackhammer > hairdryer > coins > typewriter > doorcreak > propeller
