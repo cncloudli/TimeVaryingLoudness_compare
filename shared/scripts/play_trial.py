@@ -226,7 +226,7 @@ def task_pairwise(args) -> None:
     ensure_csv(out, header)
 
     print(f"\n=== 两两比较：被试 {args.participant} ===")
-    print(f"共 {len(trials)} 试次，增益 {args.gain_db:+.1f} dB，设备 {args.device}"
+    print(f"共 {len(trials)} 试次，两个声音间隔 {args.isi:.1f} s，增益 {args.gain_db:+.1f} dB，设备 {args.device}"
           + ("   [DRY RUN: 无音频，随机作答]" if args.dry_run else ""))
     print("按键：1 = 第一个更响，2 = 第二个更响，3 = 差不多，r = 重听一次，q = 退出\n")
     if not args.dry_run:
@@ -248,21 +248,31 @@ def task_pairwise(args) -> None:
             k = rng.choice("123")
             rt = 500.0
         else:
-            while True:
+            while True:                          # playback + answer, replay allowed N times
+                print("  第 1 个声音")
                 play(stim[t["stim_x"]], FS, args.gain_db, args.device)
-                time.sleep(0.5)
+                time.sleep(args.isi)
+                print("  第 2 个声音")
                 play(stim[t["stim_y"]], FS, args.gain_db, args.device)
                 t0 = time.perf_counter()
-                k = wait_key("123rq", "  请作答（1 = 第一个更响，2 = 第二个更响，3 = 差不多；r = 重听，q = 退出）：")
-                rt = (time.perf_counter() - t0) * 1000
-                if k == "r" and replay == 0:
-                    replay = 1
-                    print("  （重听一次）")
-                    continue
-                if k == "q":
-                    print("\n已保存，退出。")
-                    return
-                break
+                again = False
+                while True:                      # key handling
+                    k = wait_key("123rq", "  请作答（1 = 第一个更响，2 = 第二个更响，3 = 差不多；r = 重听，q = 退出）：")
+                    if k == "q":
+                        print("\n已保存，退出。")
+                        return
+                    if k == "r":
+                        if replay < args.max_replay:
+                            replay += 1
+                            print(f"  （重听，第 {replay} 次）")
+                            again = True
+                            break
+                        print(f"  每对最多重听 {args.max_replay} 次，请直接按 1/2/3")
+                        continue
+                    rt = (time.perf_counter() - t0) * 1000
+                    break
+                if not again:
+                    break
         choice = {"1": "x", "2": "y", "3": "equal"}[k]
         with open(out, "a", encoding="utf-8", newline="") as f:
             csv.writer(f).writerow([
@@ -290,7 +300,7 @@ def task_ranking(args) -> None:
             print(f"  [{i}/6] 第 {i} 个声音")
             if not args.dry_run:
                 play(stim[s], FS, args.gain_db, args.device)
-                time.sleep(0.5)
+                time.sleep(args.isi)
         if args.dry_run:
             ranks = [str(v) for v in rng.sample(range(1, 7), 6)]
         else:
@@ -358,6 +368,10 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=20261205)
     ap.add_argument("--reps", type=int, default=2,
                     help="repetitions of the 30 ordered trials (default 2 -> 60 trials)")
+    ap.add_argument("--isi", type=float, default=1.0,
+                    help="silent gap between the two sounds (s)")
+    ap.add_argument("--max-replay", type=int, default=1,
+                    help="maximum number of replays per pair")
     ap.add_argument("--list-devices", action="store_true")
     ap.add_argument("--cal-seconds", type=float, default=10.0,
                     help="duration of the calibration tone (s)")
