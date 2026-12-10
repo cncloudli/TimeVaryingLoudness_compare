@@ -19,10 +19,10 @@ ISO 532-1（Zwicker 时变响度）与 ISO 532-3（Moore-Glasberg-Schlittenlache
 iso532_1/    ISO 532-1 独立工作区（官方 C 实现 + Windows exe）
 iso532_3/    ISO 532-3 独立工作区（官方 Matlab 参考实现 tv2018.m）
 shared/      跨标准共用：母带、脚本、听音数据、分析结果
-report/      最终报告（模板见 report_template.md）
+report/      最终报告（模板：report/report_template.md）
 ```
 
-两个工作区互不引用；跨区数据只走 `shared/`（详见计划 §10 的分区规则）。
+两个工作区互不引用；跨区数据只走 `shared/`（分区规则见计划 §9）。
 
 ## 快速开始（按顺序）
 
@@ -346,10 +346,7 @@ matlab -batch "addpath('iso532_3\src'); run_532_3"
 python iso532_3\src\verify_532_3.py
 ```
 
-## 已完成的校验
-
-- ISO 532-1：**24/24** 个标准信号通过（判据见标准 5.1/6.1）。`iso532_1/results/verification/verify_532_1.md`
-- ISO 532-3：**38/38** 通过（Annex B 25 个对照 Table B.1、Annex C 13 个纯音对照 C.1）。`iso532_3/results/verification/verify_532_3.md`
+结果：532-1 **24/24**、532-3 **38/38** 通过；明细与踩坑见 `EXECUTION_STATUS.md` §2、§4。
 
 ## 注意事项
 
@@ -357,4 +354,4 @@ python iso532_3\src\verify_532_3.py
 - 532-3 的 `tv2018.m` 含 `addpath(genpath(pwd))`，必须在 `iso532_3/standards/ISO_532-3/` 下运行，不要在项目根目录跑。
 - `--gain-db` 只改变播放电平，不影响模型输入。
 - Windows 终端若中文显示乱码，先执行 `chcp 65001`（脚本按 UTF-8 输出）。
-- 更多实现细节与踩过的坑见 `EXECUTION_STATUS.md` §5。
+- 更多实现细节与踩过的坑见 `EXECUTION_STATUS.md` §4。
