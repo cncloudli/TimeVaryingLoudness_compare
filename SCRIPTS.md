@@ -58,7 +58,7 @@ python shared\scripts\play_trial.py --task ranking  --participant P01 --device 4
 | `--participant` | 被试编号（P01、P02） | `P00` |
 | `--session` | 场次编号 | `1` |
 | `--gain-db` | 数字增益（只影响播放电平，不影响模型输入） | `0` |
-| `--device` | 输出设备编号或名称（`--list-devices` 查） | 系统默认 |
+| `--device` | 输出设备编号（`--list-devices` 查；**填整数**，如 `4`）或名称子串 | 配置/系统默认 |
 | `--reps` | 整套 30 个顺序试次重复几遍；2 → 60 试次 | `2` |
 | `--seed` | 试次随机种子 | `20261205` |
 | `--cal-seconds` / `--cal-repeat` | 校准音时长 / 播放次数 | `5.0` / `3` |
@@ -75,6 +75,7 @@ python shared\scripts\play_trial.py --task ranking  --participant P01 --device 4
 - 按键 `1` = 第一个更响，`2` = 第二个更响，`3` = 差不多，`r` = 重听一次，`q` = 退出并保存。
 - 屏幕只显示"第一个/第二个声音""第 1~6 个声音"，不显示声源与电平。
 - 数据是**追加**写入；同一被试不要重复跑同一场（会重复记录）。
+- **设备编号**：同一副耳机在列表里会出现多次（MME / DirectSound / WASAPI / WDM-KS）。`--device` 填**整数序号**，脚本会当索引传给 sounddevice（写名称只做子串匹配，同名设备多时不可靠）。建议优先选 **Windows WASAPI** 那条（默认 48 kHz，不会隐藏重采样）；MME 那条可用但可能被系统重采样到 44.1 kHz。
 - **播放配置**：`--task calibration` 结束时会自动把 `device` 与 `gain_db` 写入 `shared/data/playback_config.json`；之后的 `pairwise` / `ranking` 不写这两个参数也会自动沿用。校准后如果想换设备/增益，必须**重新校准**（目标读数仍是 60.0 dB SPL）。`--no-save-config` 可关闭自动保存。
 
 ---

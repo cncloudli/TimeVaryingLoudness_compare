@@ -332,9 +332,18 @@ def main() -> int:
         args.device = cfg.get("device")
     if args.gain_db is None:
         args.gain_db = float(cfg.get("gain_db", 0.0))
+    args.device = pick_device(args.device)          # "4" -> 4 (index), names stay str
     if cfg and args.task != "calibration":
         print(f"[playback config] device={args.device}, gain={args.gain_db:+.1f} dB "
               f"({CONFIG.relative_to(ROOT)})")
+    if not args.dry_run:
+        try:
+            import sounddevice as sd
+            info = sd.query_devices(args.device, kind="output")
+            api = sd.query_hostapis(info["hostapi"])["name"]
+            print(f"[device] {info['name']} | {api} | default fs {info['default_samplerate']:.0f} Hz")
+        except Exception as e:
+            print(f"[device] 无法查询输出设备（{e}）；用 --list-devices 查看可用编号")
 
     if args.task == "pairwise":
         task_pairwise(args)
