@@ -8,8 +8,8 @@ ISO 532-1（Zwicker 时变响度）与 ISO 532-3（Moore-Glasberg-Schlittenlache
 
 | 文件 | 内容 |
 | --- | --- |
-| `实验计划_ISO532-1_vs_ISO532-3.md` | 完整实验计划（目标、三阶段方案、输入规范、校验判据、刺激设计、统计分析、时间表） |
-| `EXECUTION_STATUS.md` | **当前进度**：已完成什么、结果如何、实验室还要做什么、踩过的坑 |
+| `实验计划_ISO532-1_vs_ISO532-3.md` | 完整实验计划（目标、三阶段方案、输入规范、校验判据、刺激设计、统计分析、时间表）与「§5.4 已知坑」 |
+| `report/report_template.md` | 报告骨架（每节写什么、数据从哪来） |
 
 本文档 = 项目说明 + **全部脚本用法**。
 
@@ -346,7 +346,7 @@ matlab -batch "addpath('iso532_3\src'); run_532_3"
 python iso532_3\src\verify_532_3.py
 ```
 
-结果：532-1 **24/24**、532-3 **38/38** 通过；明细与踩坑见 `EXECUTION_STATUS.md` §2、§4。
+结果：532-1 **24/24**、532-3 **38/38** 通过；明细见 `iso532_1/results/verification/verify_532_1.md` 与 `iso532_3/results/verification/verify_532_3.md`。
 
 ## 注意事项
 
@@ -354,4 +354,4 @@ python iso532_3\src\verify_532_3.py
 - 532-3 的 `tv2018.m` 含 `addpath(genpath(pwd))`，必须在 `iso532_3/standards/ISO_532-3/` 下运行，不要在项目根目录跑。
 - `--gain-db` 只改变播放电平，不影响模型输入。
 - Windows 终端若中文显示乱码，先执行 `chcp 65001`（脚本按 UTF-8 输出）。
-- 更多实现细节与踩过的坑见 `EXECUTION_STATUS.md` §4。
+- **复现前先读计划 §5.4「已知坑」**（13 条：WAV 头、Pa 单位、`dBMax` 的含义、包内信号格式不统一、N5 的静音约定、并行版改动说明等）。
