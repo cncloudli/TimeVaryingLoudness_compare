@@ -28,7 +28,14 @@ Spearman rho between the two listeners' scales: 0.812 (p = 0.050)
 
 ## Model vs subjective
 
-`shared/analysis/model_single_values.csv` not found - run the
-model collectors after the listening data are locked.
+| model | metric | pairwise agreement | Spearman rho (p) | Kendall tau (p) |
+| --- | --- | --- | --- | --- |
+| ISO532-1 | N5 | 10/15 (67%) | 0.371 (0.468) | 0.333 (0.469) |
+| ISO532-1 | N_cubic | 11/15 (73%) | 0.543 (0.266) | 0.467 (0.272) |
+| ISO532-1 | N_energy | 11/15 (73%) | 0.543 (0.266) | 0.467 (0.272) |
+| ISO532-1 | Nmax | 10/15 (67%) | 0.371 (0.468) | 0.333 (0.469) |
+| ISO532-3 | LTmax | 11/15 (73%) | 0.714 (0.111) | 0.467 (0.272) |
+| ISO532-3 | LTmean_e | 11/15 (73%) | 0.543 (0.266) | 0.467 (0.272) |
+| ISO532-3 | STmax | 11/15 (73%) | 0.600 (0.208) | 0.467 (0.272) |
 
 Spearman rho between the direct ranking task and the BT scale: 0.771
