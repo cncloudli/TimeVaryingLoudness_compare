@@ -200,7 +200,7 @@ python shared\scripts\play_trial.py --task ranking  --participant P01
 | `round` | 第几轮排序（1 / 2） |
 | `stimulus` | 被排序的刺激文件名 |
 | `rank` | 被试给它的名次（1 = 最轻，6 = 最响） |
-| `order_shown` | 该轮的实际播放顺序（`\|` 分隔），用来还原"第 i 个声音"对应哪个刺激 |
+| `order_shown` | 该轮的实际播放顺序（用竖线分隔），用来还原"第 i 个声音"对应哪个刺激 |
 
 > `trial` 是"第几次播放"的顺序号，`pair_id` 是"哪一对刺激"的编号，两者不同：同一对在 60 试次里会出现 2 次（AB、BA 各一次），它们的 `pair_id` 相同、`trial` 不同。
 
