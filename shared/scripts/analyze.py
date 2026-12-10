@@ -253,7 +253,7 @@ def main() -> int:
     lines += ["## Per-listener scale", "",
               "| listener | trials | order (loudest -> quietest) |", "| --- | --- | --- |"]
     for p, d in pp.items():
-        o = " < ".join(items[i] for i in np.argsort(-d["bt"]))
+        o = " > ".join(items[i] for i in np.argsort(-d["bt"]))
         lines.append(f"| {p} | {d['n_trials']} | {o} |")
     if len(pp) == 2:
         from scipy.stats import spearmanr
