@@ -94,6 +94,7 @@ idx out  default  48k  44k  host API         name
 
 - `--gain-db` 只影响**播放电平**，不影响模型输入（模型永远用文件里的 Pa 值）。
 - 校准确定的是 **device + gain + 系统音量 + 耳机** 这条整链；这四项必须固定，换任何一个都要重新校准到 60.0 dB。
+- 如果用的是 RME/TotalMix 这类带硬件混音的声卡：TotalMix 的 **Main 推子**和 **Software Playback 推子**也是增益级（推子下方的数字是增益 dB，不是 dBFS；dBFS 看电平表）。校准后把这些位置一并记进 `calibration.md` 并固定。
 - 校准结束会把 `device` 与 `gain_db` 写入 `shared/data/playback_config.json`；之后 `pairwise` / `ranking` 不写这两个参数也会自动沿用（`--no-save-config` 可关闭）。
 - 改了 gain 或系统音量 → 重跑校准命令，确认读数仍是 60.0。
 - **换设备时配置怎么变**：

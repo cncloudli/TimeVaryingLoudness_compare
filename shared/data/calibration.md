@@ -30,8 +30,12 @@
 | 声卡 / 输出设备（`play_trial.py --list-devices` 的编号与名称） | |
 | 系统音量位置（如 Windows 50%） | |
 | 播放增益 `--gain-db` | |
+| 声卡硬件混音推子（RME/TotalMix 等）：Main 输出 | 例如 `-23.0 dB` |
+| 声卡硬件混音推子：Software Playback（WDM 通道） | 例如 `+6.0 dB` |
 | 测量设备（人工耳/声级计/耦合器型号） | |
 | 房间背景噪声（dBA，若可测） | |
+
+> 注意：TotalMix 推子下方的数字是**推子增益（dB）**，不是 dBFS；dBFS 看电平表（0 dBFS 在表顶）。这些推子和 `--gain-db`、Windows 音量一样，都是增益级，**校准后必须全部固定**。
 
 ## 2. 参考信号测量
 
