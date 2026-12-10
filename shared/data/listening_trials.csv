@@ -21,3 +21,14 @@ timestamp,participant,session,trial,block,pair_id,stim_x,stim_y,order,choice,rt_
 2026-12-10T14:47:08,P01,1,20,2,3,TS20_coins,TS14_propeller,BA,x,360,0,0
 2026-12-10T14:47:15,P01,1,21,2,10,TS19_doorcreak,TS20_coins,AB,equal,2455,0,0
 2026-12-10T14:47:21,P01,1,22,2,8,TS16_hairdryer,TS21_jackhammer,AB,x,311,0,0
+2026-12-10T14:50:15,P01,1,23,3,7,TS16_hairdryer,TS20_coins,AB,equal,1254,0,0
+2026-12-10T14:50:21,P01,1,24,3,11,TS19_doorcreak,TS21_jackhammer,AB,equal,366,0,0
+2026-12-10T14:50:26,P01,1,25,3,13,TS21_jackhammer,TS20_coins,BA,y,524,0,0
+2026-12-10T14:50:32,P01,1,26,3,15,TS23_typewriter,TS21_jackhammer,BA,y,371,0,0
+2026-12-10T14:50:37,P01,1,27,3,10,TS20_coins,TS19_doorcreak,BA,equal,618,0,0
+2026-12-10T14:50:43,P01,1,28,3,7,TS20_coins,TS16_hairdryer,BA,y,235,0,0
+2026-12-10T14:50:48,P01,1,29,3,12,TS23_typewriter,TS19_doorcreak,BA,y,335,0,0
+2026-12-10T14:50:54,P01,1,30,3,1,TS14_propeller,TS16_hairdryer,AB,y,319,0,0
+2026-12-10T14:50:59,P01,1,31,3,3,TS14_propeller,TS20_coins,AB,equal,603,0,0
+2026-12-10T14:51:19,P01,1,32,3,2,TS19_doorcreak,TS14_propeller,BA,y,6273,1,0
+2026-12-10T14:54:04,P01,1,33,3,14,TS23_typewriter,TS20_coins,BA,y,290,1,0

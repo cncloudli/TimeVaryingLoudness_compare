@@ -173,12 +173,43 @@ python shared\scripts\play_trial.py --task ranking  --participant P01
 - `shared/data/listening_trials.csv`（timestamp, participant, session, trial, block, pair_id, stim_x, stim_y, order, choice, rt_ms, replay, is_repeat）
 - `shared/data/ranking_task.csv`（timestamp, participant, session, round, stimulus, rank, order_shown）
 
+**数据文件的列含义**
+
+`listening_trials.csv`：
+
+| 列 | 含义 |
+| --- | --- |
+| `timestamp` | 写入时间（ISO 格式） |
+| `participant` | 被试编号（`--participant`） |
+| `session` | **场次标签**（`--session`，默认 `1`）：同一人分几次做时用 `2`、`3` 区分；分析脚本按 `participant` 合并，不按 session 拆分 |
+| `trial` | **本次运行内的试次序号 1…N**（N = 30 × `--reps`），即实际呈现顺序；每次运行都从 1 重新编号 |
+| `block` | **休息分组**：`floor((trial−1)/11)+1`，每 11 个试次一组，只用来提示分段休息（60 试次 = 6 组），不是实验设计因子 |
+| `pair_id` | 刺激对编号 1…15（六个刺激的 15 种两两组合，映射固定；同一对在不同试次里 `pair_id` 相同） |
+| `stim_x` / `stim_y` | 该试次**第一个 / 第二个**播放的刺激文件名（真实名称，分析用） |
+| `order` | `AB` / `BA`：该对刺激按文件名顺序还是反序播放（每个 `pair_id` 各出现一次 AB、一次 BA） |
+| `choice` | 被试判断：`x`（第一个更响）/ `y`（第二个更响）/ `equal`（差不多） |
+| `rt_ms` | 反应时（毫秒，从第二个声音播完到按键；重听后重新计时） |
+| `replay` | 该试次按了几次 `r` 重听（0…`--max-replay`） |
+| `is_repeat` | 保留列，**当前恒为 0**（早期的"额外 3 个重复试次"已取消，重复改由 `--reps` 控制） |
+
+`ranking_task.csv`：
+
+| 列 | 含义 |
+| --- | --- |
+| `timestamp` / `participant` / `session` | 同上 |
+| `round` | 第几轮排序（1 / 2） |
+| `stimulus` | 被排序的刺激文件名 |
+| `rank` | 被试给它的名次（1 = 最轻，6 = 最响） |
+| `order_shown` | 该轮的实际播放顺序（`\|` 分隔），用来还原"第 i 个声音"对应哪个刺激 |
+
+> `trial` 是"第几次播放"的顺序号，`pair_id` 是"哪一对刺激"的编号，两者不同：同一对在 60 试次里会出现 2 次（AB、BA 各一次），它们的 `pair_id` 相同、`trial` 不同。
+
 操作要点：
 
 - 按键 `1` = 第一个更响，`2` = 第二个更响，`3` = 差不多，`r` = 重听（默认每对最多 1 次，`--max-replay` 可调），`q` = 退出并保存。
 - 每次播放前会打印"第 1 个声音 / 第 2 个声音"；两个声音之间默认静音 **1.0 s**。若连续声（电吹风、螺旋桨）仍分不清分界，用 `--isi 1.5` 或 `2.0` 加大间隔（间隔太长会加重响度记忆衰减，别超过 ~2 s）。
 - 屏幕只显示"第一个/第二个声音""第 1~6 个声音"，不显示声源与电平。
-- 数据是**追加**写入；同一被试不要重复跑同一场（会重复记录）。
+- 数据是**追加**写入；同一被试不要重复跑同一场（会重复记录）。中途 `q` 退出后重跑会从 `trial=1` 重新开始，**不会续接**——这时建议换一个 `--session` 标签，分析时按 session 取舍，或直接清掉该被试的行重做。
 - 启动时会打印实际设备：`[device] 名称 | 宿主 API | default fs 48000 Hz`，可用来确认 `--device` 是否选对。
 
 ### 三、ISO 532-1（`iso532_1/src/`）
