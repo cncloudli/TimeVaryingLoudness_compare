@@ -173,6 +173,14 @@ python shared\scripts\play_trial.py --task ranking  --participant P01
 - `shared/data/listening_trials.csv`（timestamp, participant, session, trial, block, pair_id, stim_x, stim_y, order, choice, rt_ms, replay, is_repeat）
 - `shared/data/ranking_task.csv`（timestamp, participant, session, round, stimulus, rank, order_shown）
 
+**任务与数据文件的对应**（没有 `task` 列，各任务各写一个文件）：
+
+| 计划里的任务 | 命令 | 数据文件 |
+| --- | --- | --- |
+| A 两两比较 | `--task pairwise` | `listening_trials.csv` |
+| B 直接排序 | `--task ranking` | `ranking_task.csv` |
+| C 幅度估计（可选） | **未实现**（无此模式） | — |
+
 **数据文件的列含义**
 
 `listening_trials.csv`：
