@@ -178,6 +178,8 @@ def wait_key(allowed: str, prompt: str, pause: float = 0.5):
     """
     import msvcrt
     print(prompt, end="", flush=True)
+    while msvcrt.kbhit():          # drop keys pressed during playback
+        msvcrt.getwch()
     while True:
         k = msvcrt.getwch()
         if k in ("\x03",):
