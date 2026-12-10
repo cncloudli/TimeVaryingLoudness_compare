@@ -308,27 +308,45 @@ def task_ranking(args) -> None:
     ensure_csv(out, ["timestamp", "participant", "session", "round", "stimulus",
                      "rank", "order_shown"])
     rng = random.Random(args.seed)
-    print(f"\n=== 排序任务：被试 {args.participant} ==="
-          + ("   [DRY RUN]" if args.dry_run else ""))
-    for rnd in (1, 2):
-        order = STIMULI[:]
-        rng.shuffle(order)
-        print(f"\n--- 第 {rnd} 轮 ---  逐个播放 6 个声音，请记住它们")
+
+    def play_all(order):
         for i, s in enumerate(order, 1):
             print(f"  [{i}/6] 第 {i} 个声音")
             if not args.dry_run:
                 play(stim[s], FS, args.gain_db, args.device)
                 time.sleep(args.isi)
+
+    print(f"\n=== 排序任务：被试 {args.participant} ==="
+          + ("   [DRY RUN]" if args.dry_run else ""))
+    for rnd in (1, 2):
+        order = STIMULI[:]
+        rng.shuffle(order)
+        print(f"\n--- 第 {rnd} 轮 ---  逐个播放 6 个声音")
+        play_all(order)
         if args.dry_run:
-            ranks = [str(v) for v in rng.sample(range(1, 7), 6)]
+            loud_order = rng.sample(range(1, 7), 6)
         else:
             while True:
-                raw = input("请给这 6 个声音排序（1 = 最轻，6 = 最响）。\n"
-                            "依次输入第 1~6 个声音的名次（空格分隔）：").split()
+                raw = input(
+                    "请按【从最轻到最响】的顺序输入声音序号（空格分隔，例如 3 1 6 2 5 4）。\n"
+                    "  r 3 = 重听第 3 个，r = 全部重听。\n"
+                    "  顺序：").split()
+                if raw and raw[0].lower() == "r":
+                    if len(raw) == 2 and raw[1].isdigit() and 1 <= int(raw[1]) <= 6:
+                        print(f"  （重听第 {int(raw[1])} 个）")
+                        play(stim[order[int(raw[1]) - 1]], FS, args.gain_db, args.device)
+                    else:
+                        print("  （全部重听）")
+                        play_all(order)
+                    continue
                 if len(raw) == 6 and sorted(raw) == [str(i) for i in range(1, 7)]:
-                    ranks = raw
+                    loud_order = [int(v) for v in raw]
                     break
-                print("  输入无效，请重试")
+                print("  输入无效：需要 1~6 的一个排列，例如 3 1 6 2 5 4")
+        # rank of position p = its index in the quietest->loudest order
+        ranks = [0] * 6
+        for k, p in enumerate(loud_order, 1):
+            ranks[p - 1] = k
         with open(out, "a", encoding="utf-8", newline="") as f:
             for s, r in zip(order, ranks):
                 csv.writer(f).writerow([
