@@ -224,6 +224,31 @@ def ensure_csv(path: Path, header: list[str]) -> None:
             csv.writer(f).writerow(header)
 
 
+def count_rows(path: Path, participant: str, session: str) -> int:
+    """Rows already recorded for this participant+session (duplicate guard)."""
+    if not path.exists():
+        return 0
+    n = 0
+    with open(path, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r.get("participant") == participant and r.get("session") == session:
+                n += 1
+    return n
+
+
+def guard_duplicate(out: Path, args) -> int:
+    """Return 2 (and print a hint) if this participant/session already exists."""
+    if args.dry_run:
+        return 0
+    n = count_rows(out, args.participant, args.session)
+    if n and not args.force:
+        print(f"[error] {out.name} 已有 {n} 行 {args.participant}/session {args.session} 的记录；"
+              f"继续会重复记录。")
+        print("        换一个 --session，或加 --force 继续追加。")
+        return 2
+    return 0
+
+
 def load_config() -> dict:
     """Playback settings saved after calibration (device + gain)."""
     if CONFIG.exists():
@@ -250,6 +275,9 @@ def task_pairwise(args) -> None:
     if args.dry_run:
         out.unlink(missing_ok=True)              # dry runs must not accumulate
     ensure_csv(out, header)
+    rc = guard_duplicate(out, args)
+    if rc:
+        return rc
 
     print(f"\n=== 两两比较：被试 {args.participant} ===")
     print(f"共 {len(trials)} 试次，每 {args.block_size} 试次休息，两个声音间隔 {args.isi:.1f} s，增益 {args.gain_db:+.1f} dB，设备 {args.device}"
@@ -316,6 +344,9 @@ def task_ranking(args) -> None:
     out = DATA / ("_selftest_ranking.csv" if args.dry_run else "task_ranking.csv")
     ensure_csv(out, ["timestamp", "participant", "session", "round", "stimulus",
                      "rank", "order_shown"])
+    rc = guard_duplicate(out, args)
+    if rc:
+        return rc
     rng = random.Random(args.seed)
 
     def play_all(order):
@@ -337,7 +368,7 @@ def task_ranking(args) -> None:
         else:
             while True:
                 raw = input(
-                    "请按【从最轻到最响】的顺序输入声音序号（空格分隔，例如 3 1 6 2 5 4）。\n"
+                    "请按【从最响到最轻】的顺序输入声音序号（空格分隔，例如 4 2 5 1 6 3）。\n"
                     "  r 3 = 重听第 3 个，r = 全部重听。\n"
                     "  顺序：").split()
                 if raw and raw[0].lower() == "r":
@@ -349,10 +380,11 @@ def task_ranking(args) -> None:
                         play_all(order)
                     continue
                 if len(raw) == 6 and sorted(raw) == [str(i) for i in range(1, 7)]:
-                    loud_order = [int(v) for v in raw]
+                    # input is loudest->quietest; store quietest->loudest for ranks
+                    loud_order = [int(v) for v in reversed(raw)]
                     time.sleep(args.post_pause)
                     break
-                print("  输入无效：需要 1~6 的一个排列，例如 3 1 6 2 5 4")
+                print("  输入无效：需要 1~6 的一个排列，例如 4 2 5 1 6 3")
         # rank of position p = its index in the quietest->loudest order
         ranks = [0] * 6
         for k, p in enumerate(loud_order, 1):
@@ -420,6 +452,8 @@ def main() -> int:
                     help="pause after a key press before continuing (s)")
     ap.add_argument("--rank-isi", type=float, default=1.0,
                     help="gap between the six ranking sounds (s), first play and replay")
+    ap.add_argument("--force", action="store_true",
+                    help="append even if this participant/session already has rows")
     ap.add_argument("--isi", type=float, default=1.0,
                     help="silent gap between the two sounds (s)")
     ap.add_argument("--max-replay", type=int, default=1,
@@ -473,9 +507,9 @@ def main() -> int:
         pass
 
     if args.task == "pairwise":
-        task_pairwise(args)
+        return task_pairwise(args) or 0
     elif args.task == "ranking":
-        task_ranking(args)
+        return task_ranking(args) or 0
     else:
         task_calibration(args)
     return 0
