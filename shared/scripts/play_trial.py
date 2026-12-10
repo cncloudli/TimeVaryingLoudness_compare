@@ -76,7 +76,42 @@ def pick_device(arg: str | None):
     return int(arg) if arg.isdigit() else arg
 
 
+def list_devices() -> None:
+    """Show output devices with default rate and whether 48/44.1 kHz play."""
+    import sounddevice as sd
+    devs = sd.query_devices()
+    apis = sd.query_hostapis()
+
+    def support(i: int, rate: int) -> str:
+        for ch, tag in ((1, "yes"), (2, "2ch")):
+            try:
+                sd.check_output_settings(device=i, samplerate=rate, channels=ch)
+                return tag
+            except Exception:
+                continue
+        return "no"
+
+    print(f'{"idx":>3} {"out":>3} {"default":>8} {"48k":>4} {"44k":>4}  {"host API":<16} name')
+    for i, d in enumerate(devs):
+        if d["max_output_channels"] < 1:
+            continue
+        fs = int(round(d["default_samplerate"]))
+        api = apis[d["hostapi"]]["name"]
+        print(f'{i:>3} {d["max_output_channels"]:>3} {fs:>8} '
+              f'{support(i, 48000):>4} {support(i, 44100):>4}  {api:<16} {d["name"]}')
+    print()
+    print("48k/44k = mono playback supported (yes), only stereo (2ch), or no.")
+    print("Our stimuli are 48 kHz: prefer a device with 48k=yes.")
+    print("'no' can also mean the device is busy (exclusive mode / another app).")
+
+
 def play(x: np.ndarray, fs: int, gain_db: float, device) -> None:
+    """Play with a few fallbacks so that arbitrary sound cards work.
+
+    Tries, in order: as-is; mono duplicated to stereo; resampled to the
+    device's default rate; resampled + stereo.  The signal content is never
+    changed beyond rate conversion / channel duplication.
+    """
     import sounddevice as sd
     y = x * 10 ** (gain_db / 20.0)
     peak = float(np.max(np.abs(y)))
@@ -84,17 +119,29 @@ def play(x: np.ndarray, fs: int, gain_db: float, device) -> None:
         y = y * (0.98 / peak)
         print(f"  [warning] gain reduced to avoid clipping (peak {peak:.3f})")
     sd.stop()
-    try:
-        sd.play(y, fs, device=device, blocking=True)
-    except Exception:
-        # some devices only accept their own default rate -> resample once
-        from scipy.signal import resample_poly
-        info = sd.query_devices(device, kind="output")
-        fs_dev = int(round(info["default_samplerate"]))
+
+    info = sd.query_devices(device, kind="output")
+    fs_dev = int(round(info["default_samplerate"]))
+    candidates = [(y, fs)]
+    if y.ndim == 1:
+        candidates.append((np.column_stack([y, y]), fs))
+    if fs_dev != fs:
         from math import gcd
+        from scipy.signal import resample_poly
         g = gcd(fs, fs_dev)
-        y2 = resample_poly(y, fs_dev // g, fs // g)
-        sd.play(y2, fs_dev, device=device, blocking=True)
+        yr = resample_poly(y, fs_dev // g, fs // g)
+        candidates.append((yr, fs_dev))
+        if y.ndim == 1:
+            candidates.append((np.column_stack([yr, yr]), fs_dev))
+
+    last = None
+    for data, rate in candidates:
+        try:
+            sd.play(data, rate, device=device, blocking=True)
+            return
+        except Exception as e:
+            last = e
+    raise RuntimeError(f"playback failed on device {device}: {last}")
 
 
 def beep(fs: int = 48000, f: float = 1000.0, dur: float = 0.08, amp: float = 0.05):
@@ -323,8 +370,7 @@ def main() -> int:
     args = ap.parse_args()
 
     if args.list_devices:
-        import sounddevice as sd
-        print(sd.query_devices())
+        list_devices()
         return 0
 
     cfg = load_config()
