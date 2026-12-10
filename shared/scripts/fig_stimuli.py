@@ -44,7 +44,7 @@ def main() -> int:
         if ax in (axes[-1, 0], axes[-1, 1]):
             ax.set_xlabel("time (s)")
     fig.suptitle("Experimental stimuli: waveform (grey) and 20 ms RMS envelope (red); "
-                 "equal RMS within the 0 dB and -6 dB groups", fontsize=10)
+                 "all six normalized to equal RMS (60 dB SPL)", fontsize=10)
     fig.tight_layout()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT, dpi=160)
