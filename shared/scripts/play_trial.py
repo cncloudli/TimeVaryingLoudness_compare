@@ -185,7 +185,7 @@ def wait_key(allowed: str, prompt: str) -> str:
 
 
 # --------------------------------------------------------------------------
-def build_trials(seed: int, reps: int = 2):
+def build_trials(seed: int, reps: int = 2, block_size: int = 10):
     """All 15 pairs in both orders (30 ordered trials) x `reps` repetitions.
 
     With few participants (course condition: two group members), reliability
@@ -205,7 +205,7 @@ def build_trials(seed: int, reps: int = 2):
         trials += block
     for i, t in enumerate(trials, 1):
         t["trial"] = i
-        t["block"] = (i - 1) // 11 + 1
+        t["block"] = (i - 1) // max(1, block_size) + 1
     return trials
 
 
@@ -235,7 +235,7 @@ def save_config(device, gain_db: float) -> None:
 
 def task_pairwise(args) -> None:
     stim = {} if args.dry_run else load_stimuli()
-    trials = build_trials(args.seed, args.reps)
+    trials = build_trials(args.seed, args.reps, args.block_size)
     out = DATA / ("_selftest_trials.csv" if args.dry_run else "task_pairwise.csv")
     header = ["timestamp", "participant", "session", "trial", "block", "pair_id",
               "stim_x", "stim_y", "order", "choice", "rt_ms", "replay", "is_repeat"]
@@ -244,7 +244,7 @@ def task_pairwise(args) -> None:
     ensure_csv(out, header)
 
     print(f"\n=== 两两比较：被试 {args.participant} ===")
-    print(f"共 {len(trials)} 试次，两个声音间隔 {args.isi:.1f} s，增益 {args.gain_db:+.1f} dB，设备 {args.device}"
+    print(f"共 {len(trials)} 试次，每 {args.block_size} 试次休息，两个声音间隔 {args.isi:.1f} s，增益 {args.gain_db:+.1f} dB，设备 {args.device}"
           + ("   [DRY RUN: 无音频，随机作答]" if args.dry_run else ""))
     print("按键：1 = 第一个更响，2 = 第二个更响，3 = 差不多，r = 重听一次，q = 退出\n")
     if not args.dry_run:
@@ -404,6 +404,8 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=20261205)
     ap.add_argument("--reps", type=int, default=2,
                     help="repetitions of the 30 ordered trials (default 2 -> 60 trials)")
+    ap.add_argument("--block-size", type=int, default=10,
+                    help="trials per block before a break (default 10)")
     ap.add_argument("--isi", type=float, default=1.0,
                     help="silent gap between the two sounds (s)")
     ap.add_argument("--max-replay", type=int, default=1,

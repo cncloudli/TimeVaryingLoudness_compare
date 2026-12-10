@@ -161,6 +161,7 @@ python shared\scripts\play_trial.py --task ranking  --participant P01
 | `--gain-db` | 数字增益（不影响模型输入） | 配置/0 |
 | `--device` | 输出设备**整数序号**（`--list-devices` 查）或名称子串 | 配置/系统默认 |
 | `--reps` | 整套 30 个顺序试次重复几遍；2 → 60 试次 | `2` |
+| `--block-size` | 每多少试次休息一次（60 试次、默认 10 → 6 组） | `10` |
 | `--isi` | 两个声音之间的静音间隔（秒）；连续声听不清分界时调大 | `1.0` |
 | `--max-replay` | 每对最多重听几次 | `1` |
 | `--seed` | 试次随机种子 | `20261205` |
@@ -192,7 +193,7 @@ python shared\scripts\play_trial.py --task ranking  --participant P01
 | `participant` | 被试编号（`--participant`） |
 | `session` | **场次标签**（`--session`，默认 `1`）：同一人分几次做时用 `2`、`3` 区分；分析脚本按 `participant` 合并，不按 session 拆分 |
 | `trial` | **本次运行内的试次序号 1…N**（N = 30 × `--reps`），即实际呈现顺序；每次运行都从 1 重新编号 |
-| `block` | **休息分组**：`floor((trial−1)/11)+1`，每 11 个试次一组，只用来提示分段休息（60 试次 = 6 组），不是实验设计因子 |
+| `block` | **休息分组**：`floor((trial−1)/block_size)+1`，默认每 10 个试次一组，只用来提示分段休息（60 试次 = 6 组），不是实验设计因子 |
 | `pair_id` | 刺激对编号 1…15（六个刺激的 15 种两两组合，映射固定；同一对在不同试次里 `pair_id` 相同） |
 | `stim_x` / `stim_y` | 该试次**第一个 / 第二个**播放的刺激文件名（真实名称，分析用） |
 | `order` | `AB` / `BA`：该对刺激按文件名顺序还是反序播放（每个 `pair_id` 各出现一次 AB、一次 BA） |

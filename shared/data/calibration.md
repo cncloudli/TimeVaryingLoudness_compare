@@ -26,8 +26,8 @@
 | --- | --- |
 | 日期 / 地点 | |
 | 实验者 | |
-| 耳机型号 / 序列号 | |
-| 声卡 / 输出设备（`play_trial.py --list-devices` 的编号与名称） | |
+| 耳机型号 / 序列号 |索尼MDR-7506 |
+| 声卡 / 输出设备（`play_trial.py --list-devices` 的编号与名称） | `26 — 扬声器 (RME Fireface UCX) / WASAPI / 48000` |
 | 系统音量位置（如 Windows 50%） | `Windows 100%` |
 | 播放增益 `--gain-db` | |
 | 声卡硬件混音推子（RME/TotalMix 等）：Main 输出（= 实际监听输出） | `-23.0 dB` |
