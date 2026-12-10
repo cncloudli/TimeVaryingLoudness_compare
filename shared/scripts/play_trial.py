@@ -169,8 +169,13 @@ def beep(fs: int = 48000, f: float = 1000.0, dur: float = 0.08, amp: float = 0.0
     sd.play(y, fs, blocking=True)
 
 
-def wait_key(allowed: str, prompt: str) -> str:
-    """Blocking single-key read (Windows)."""
+def wait_key(allowed: str, prompt: str, pause: float = 0.5):
+    """Blocking single-key read (Windows); returns (key, time_of_press).
+
+    The press time is captured immediately; `pause` seconds are then spent
+    before returning, so the listener can register the key before playback
+    continues - without inflating the recorded reaction time.
+    """
     import msvcrt
     print(prompt, end="", flush=True)
     while True:
@@ -179,7 +184,10 @@ def wait_key(allowed: str, prompt: str) -> str:
             raise KeyboardInterrupt
         if k.lower() in allowed:
             print(k)
-            return k.lower()
+            t_press = time.perf_counter()
+            if pause > 0:
+                time.sleep(pause)
+            return k.lower(), t_press
         if k in ("\r", "\n"):
             continue
 
@@ -248,7 +256,7 @@ def task_pairwise(args) -> None:
           + ("   [DRY RUN: 无音频，随机作答]" if args.dry_run else ""))
     print("按键：1 = 第一个更响，2 = 第二个更响，3 = 差不多，r = 重听一次，q = 退出\n")
     if not args.dry_run:
-        wait_key("s", "按 s 开始：")
+        wait_key("s", "按 s 开始：", args.post_pause)
 
     rng = random.Random(args.seed + 1)
     last_block = 0
@@ -259,7 +267,7 @@ def task_pairwise(args) -> None:
             if t["block"] > 1:
                 print(f"\n--- 第 {t['block']} 组 ---")
                 if not args.dry_run:
-                    wait_key("s", "休息一下，按 s 继续：")
+                    wait_key("s", "休息一下，按 s 继续：", args.post_pause)
         print(f"\n[第 {t['trial']}/{len(trials)} 试次]  先后播放两个声音")
         replay = 0
         if args.dry_run:
@@ -275,7 +283,8 @@ def task_pairwise(args) -> None:
                 t0 = time.perf_counter()
                 again = False
                 while True:                      # key handling
-                    k = wait_key("123rq", "  请作答（1 = 第一个更响，2 = 第二个更响，3 = 差不多；r = 重听，q = 退出）：")
+                    k, t_key = wait_key("123rq", "  请作答（1 = 第一个更响，2 = 第二个更响，3 = 差不多；r = 重听，q = 退出）：",
+                                        args.post_pause)
                     if k == "q":
                         print("\n已保存，退出。")
                         return
@@ -287,7 +296,7 @@ def task_pairwise(args) -> None:
                             break
                         print(f"  每对最多重听 {args.max_replay} 次，请直接按 1/2/3")
                         continue
-                    rt = (time.perf_counter() - t0) * 1000
+                    rt = (t_key - t0) * 1000
                     break
                 if not again:
                     break
@@ -341,6 +350,7 @@ def task_ranking(args) -> None:
                     continue
                 if len(raw) == 6 and sorted(raw) == [str(i) for i in range(1, 7)]:
                     loud_order = [int(v) for v in raw]
+                    time.sleep(args.post_pause)
                     break
                 print("  输入无效：需要 1~6 的一个排列，例如 3 1 6 2 5 4")
         # rank of position p = its index in the quietest->loudest order
@@ -379,7 +389,7 @@ def task_calibration(args) -> None:
     print("用声级计/人工耳在耳道处测：调系统音量，使读数 = 60.0 dB SPL。")
     print("达到后保持 系统音量、--gain-db、耳机与佩戴位置 不变，")
     print("并把设备/音量/实测值记到 shared/data/calibration.md\n")
-    wait_key("s", "按 s 开始播放：")
+    wait_key("s", "按 s 开始播放：", args.post_pause)
     for _ in range(max(1, args.cal_repeat)):
         play(x, fs, args.gain_db, args.device)
         time.sleep(0.3)
@@ -406,6 +416,8 @@ def main() -> int:
                     help="repetitions of the 30 ordered trials (default 2 -> 60 trials)")
     ap.add_argument("--block-size", type=int, default=10,
                     help="trials per block before a break (default 10)")
+    ap.add_argument("--post-pause", type=float, default=0.5,
+                    help="pause after a key press before continuing (s)")
     ap.add_argument("--isi", type=float, default=1.0,
                     help="silent gap between the two sounds (s)")
     ap.add_argument("--max-replay", type=int, default=1,
