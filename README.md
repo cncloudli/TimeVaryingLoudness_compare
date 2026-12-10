@@ -170,20 +170,20 @@ python shared\scripts\play_trial.py --task ranking  --participant P01
 
 输出：
 
-- `shared/data/listening_trials.csv`（timestamp, participant, session, trial, block, pair_id, stim_x, stim_y, order, choice, rt_ms, replay, is_repeat）
-- `shared/data/ranking_task.csv`（timestamp, participant, session, round, stimulus, rank, order_shown）
+- `shared/data/task_pairwise.csv`（timestamp, participant, session, trial, block, pair_id, stim_x, stim_y, order, choice, rt_ms, replay, is_repeat）
+- `shared/data/task_ranking.csv`（timestamp, participant, session, round, stimulus, rank, order_shown）
 
 **任务与数据文件的对应**（没有 `task` 列，各任务各写一个文件）：
 
 | 计划里的任务 | 命令 | 数据文件 |
 | --- | --- | --- |
-| A 两两比较 | `--task pairwise` | `listening_trials.csv` |
-| B 直接排序 | `--task ranking` | `ranking_task.csv` |
+| A 两两比较 | `--task pairwise` | `task_pairwise.csv` |
+| B 直接排序 | `--task ranking` | `task_ranking.csv` |
 | C 幅度估计（可选） | **未实现**（无此模式） | — |
 
 **数据文件的列含义**
 
-`listening_trials.csv`：
+`task_pairwise.csv`：
 
 | 列 | 含义 |
 | --- | --- |
@@ -200,7 +200,7 @@ python shared\scripts\play_trial.py --task ranking  --participant P01
 | `replay` | 该试次按了几次 `r` 重听（0…`--max-replay`） |
 | `is_repeat` | 保留列，**当前恒为 0**（早期的"额外 3 个重复试次"已取消，重复改由 `--reps` 控制） |
 
-`ranking_task.csv`：
+`task_ranking.csv`：
 
 | 列 | 含义 |
 | --- | --- |
@@ -324,7 +324,7 @@ python shared\scripts\analyze.py --demo                     # 合成数据自测
 python shared\scripts\analyze.py --bootstrap-unit trial     # 强制按试次重抽样
 ```
 
-- 输入：`shared/data/listening_trials.csv`、`shared/data/ranking_task.csv`、`shared/analysis/model_single_values.csv`
+- 输入：`shared/data/task_pairwise.csv`、`shared/data/task_ranking.csv`、`shared/analysis/model_single_values.csv`
 - 输出：`shared/analysis/analysis.md`、`bt_scale.csv`、`pairwise_agreement.csv`、`fig_bt_scale.png`
 - 内容：Bradley-Terry 主观尺度（含 95% CI）、分人尺度、两听者一致性、模型配对一致率 / Spearman / Kendall
 - 2 人设计下 bootstrap 自动按**试次**重抽样（`--bootstrap-unit auto`）

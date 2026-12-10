@@ -135,7 +135,7 @@ iso532_3/standards/ISO_532-3/   官方包解压（tv2018.m / TVL 2018/ / code fo
 3. **正式听音**（每人约 10–12 min）
    - 两两比较：`python shared/scripts/play_trial.py --task pairwise --participant P01 --device <编号> --gain-db <增益>`
    - 排序：`python shared/scripts/play_trial.py --task ranking --participant P01 ...`
-   - 数据自动追加到 `shared/data/listening_trials.csv` / `ranking_task.csv`。
+   - 数据自动追加到 `shared/data/task_pairwise.csv` / `task_ranking.csv`。
 4. **数据锁定后**再跑模型（保持盲法）：
    ```powershell
    python iso532_1\src\run_stimuli_532_1.py

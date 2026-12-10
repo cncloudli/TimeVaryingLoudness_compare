@@ -1,8 +1,8 @@
 """Analysis of the listening experiment + comparison with the two models.
 
 Inputs
-    shared/data/listening_trials.csv        (pairwise, appended by play_trial.py)
-    shared/data/ranking_task.csv            (optional direct ranking)
+    shared/data/task_pairwise.csv        (pairwise, appended by play_trial.py)
+    shared/data/task_ranking.csv            (optional direct ranking)
     shared/analysis/model_single_values.csv (optional; produced after the data
                                              are locked - see the collector scripts)
 
@@ -138,7 +138,7 @@ def per_participant(trials: list[dict], items: list[str]) -> dict[str, dict]:
 
 
 def ranking_spearman(trials: list[dict], bt: np.ndarray, items: list[str]) -> float | None:
-    path = DATA / "ranking_task.csv"
+    path = DATA / "task_ranking.csv"
     if not path.exists():
         return None
     from scipy.stats import spearmanr
@@ -211,9 +211,9 @@ def main() -> int:
                     help="resample listeners or trials (auto: listeners if >=3)")
     args = ap.parse_args()
 
-    trials = demo_trials() if args.demo else load_trials(DATA / "listening_trials.csv")
+    trials = demo_trials() if args.demo else load_trials(DATA / "task_pairwise.csv")
     if not trials:
-        print("no listening data yet:", DATA / "listening_trials.csv")
+        print("no listening data yet:", DATA / "task_pairwise.csv")
         return 1
 
     items = [s for s in STIMULI if any(s in (t["stim_x"], t["stim_y"]) for t in trials)]

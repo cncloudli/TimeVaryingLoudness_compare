@@ -24,8 +24,8 @@ Source: ISO 532-1 Annex B.5 test signals 14/16/19/20/21/23.
 The listener only sees position codes ("first/second sound", "sound 1..6"),
 never the source name or the level.
 
-All responses are appended to shared/data/listening_trials.csv (pairwise) or
-shared/data/ranking_task.csv (ranking).  The playback gain is for the
+All responses are appended to shared/data/task_pairwise.csv (pairwise) or
+shared/data/task_ranking.csv (ranking).  The playback gain is for the
 headphone chain only - the model inputs are always the unmodified Pa files.
 """
 from __future__ import annotations
@@ -236,7 +236,7 @@ def save_config(device, gain_db: float) -> None:
 def task_pairwise(args) -> None:
     stim = {} if args.dry_run else load_stimuli()
     trials = build_trials(args.seed, args.reps)
-    out = DATA / ("_selftest_trials.csv" if args.dry_run else "listening_trials.csv")
+    out = DATA / ("_selftest_trials.csv" if args.dry_run else "task_pairwise.csv")
     header = ["timestamp", "participant", "session", "trial", "block", "pair_id",
               "stim_x", "stim_y", "order", "choice", "rt_ms", "replay", "is_repeat"]
     if args.dry_run:
@@ -304,7 +304,7 @@ def task_pairwise(args) -> None:
 
 def task_ranking(args) -> None:
     stim = {} if args.dry_run else load_stimuli()
-    out = DATA / ("_selftest_ranking.csv" if args.dry_run else "ranking_task.csv")
+    out = DATA / ("_selftest_ranking.csv" if args.dry_run else "task_ranking.csv")
     ensure_csv(out, ["timestamp", "participant", "session", "round", "stimulus",
                      "rank", "order_shown"])
     rng = random.Random(args.seed)
@@ -431,7 +431,7 @@ def main() -> int:
     try:
         mg = max_safe_gain()
         print(f"[headroom] 本批刺激最大可用增益 {mg:.1f} dB（建议 ≤ {mg - 2:.1f} dB）")
-        if args.gain_db > mg - 0.5:
+        if not args.dry_run and args.gain_db > mg - 0.5:
             print(f"[error] --gain-db {args.gain_db:+.1f} dB 会让最响的刺激削波；"
                   f"请降到 ≤ {mg - 2:.1f} dB（音量不够就加系统音量）")
             return 2
