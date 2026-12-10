@@ -359,7 +359,7 @@ def main() -> int:
     ap.add_argument("--reps", type=int, default=2,
                     help="repetitions of the 30 ordered trials (default 2 -> 60 trials)")
     ap.add_argument("--list-devices", action="store_true")
-    ap.add_argument("--cal-seconds", type=float, default=5.0,
+    ap.add_argument("--cal-seconds", type=float, default=10.0,
                     help="duration of the calibration tone (s)")
     ap.add_argument("--cal-repeat", type=int, default=3,
                     help="how many times the calibration tone is played")

@@ -155,7 +155,7 @@ python shared\scripts\play_trial.py --task ranking  --participant P01
 | `--device` | 输出设备**整数序号**（`--list-devices` 查）或名称子串 | 配置/系统默认 |
 | `--reps` | 整套 30 个顺序试次重复几遍；2 → 60 试次 | `2` |
 | `--seed` | 试次随机种子 | `20261205` |
-| `--cal-seconds` / `--cal-repeat` | 校准音时长 / 播放次数 | `5.0` / `3` |
+| `--cal-seconds` / `--cal-repeat` | 校准音时长 / 播放次数 | `10.0` / `3` |
 | `--no-save-config` | 校准后不写播放配置 | 关 |
 | `--dry-run` | 不放音、随机作答，写 `_selftest_*.csv` | 关 |
 | `--list-devices` | 设备表：编号、最大输出声道、默认采样率、48k/44k 可播性、宿主 API、名称 | — |

@@ -7,7 +7,7 @@
 1. `python shared\scripts\play_trial.py --list-devices` → 记下输出设备编号（例如 `14` = USB Audio CODEC / Windows WASAPI）。填**整数**；同一耳机在列表里会出现多次（MME / DirectSound / WASAPI / WDM-KS），建议优先选 **WASAPI** 那条（默认 48 kHz，避免系统隐藏重采样）。
 2. 关闭 Windows 的音频增强 / 空间音效 / 单声道混音，关掉其它会发声的程序；确认耳机插在**这个**设备上。
 3. `python shared\scripts\play_trial.py --task calibration --device <编号> --gain-db 0`
-   - 脚本会播放 3 次、每次 5 s 的 1 kHz 正弦；**该正弦按文件约定就是 60.0 dB SPL rms**。
+   - 脚本会播放 3 次、每次 10 s 的 1 kHz 正弦；**该正弦按文件约定就是 60.0 dB SPL rms**。
    - 把声级计/人工耳放在耳道处（或按耳机测量规范耦合），读稳态值。
    - 调**系统音量**（Windows 音量，不是播放器音量），直到读数 = **60.0 dB SPL**（±1 dB）。
    - 如果系统音量拉满仍到不了 60：把 `--gain-db` 提高（如 +10、+20；不要超过脚本打印的"余量−2 dB"），再调音量。
