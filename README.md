@@ -19,7 +19,7 @@ ISO 532-1（Zwicker 时变响度）与 ISO 532-3（Moore-Glasberg-Schlittenlache
 iso532_1/    ISO 532-1 独立工作区（官方 C 实现 + Windows exe）
 iso532_3/    ISO 532-3 独立工作区（官方 Matlab 参考实现 tv2018.m）
 shared/      跨标准共用：母带、脚本、听音数据、分析结果
-report/      最终报告（模板：report/report_template.md）
+report/      报告（report.md；模板 report_template.md；图由 make_figs.py 生成）
 ```
 
 两个工作区互不引用；跨区数据只走 `shared/`（分区规则见计划 §9）。
