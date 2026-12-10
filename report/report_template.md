@@ -17,7 +17,7 @@
 
 - ISO 532-1：官方包 Annex A.4 的测试实现（Windows exe，`ISO_532-1.exe`），命令行调用；输入为 32-bit float、单位 Pa、48 kHz、单声道。
 - ISO 532-3：官方包 Matlab 参考实现 `tv2018.m`；为缩短运行时间使用并行版 `tv2018p.m`（仅把逐帧循环改 parfor），与官方版逐点一致（`dL = dST = dLT = 0`）。
-- 版本与溯源：MATLAB R2025b；两份源码 zip 的 SHA256 见计划附录 B（下载后核对）。
+- 版本与溯源：MATLAB R2025b；两份官方源码包的下载地址与解压命令见计划附录 B。
 
 ## 3. 实现校验
 
