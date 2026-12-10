@@ -55,6 +55,11 @@ STIMULI = [
     "TS20_coins", "TS21_jackhammer", "TS23_typewriter",
 ]
 FS = 48000
+P_REF = 20e-6                                  # Pa
+# "0 dBFS sine = 100 dB SPL rms" (ISO 532-1 Annex B convention).
+# The master files are in pascal, so playback must divide by this to get
+# normalised samples; otherwise the digital peak is 9 dB higher than it should be.
+FULL_SCALE_PA = P_REF * 10 ** (100 / 20) * np.sqrt(2)
 
 
 # --------------------------------------------------------------------------
@@ -67,6 +72,16 @@ def load_stimuli() -> dict[str, np.ndarray]:
             raise RuntimeError(f"{s}.wav has fs={fs}, expected {FS}")
         out[s] = np.asarray(x, dtype=np.float64)
     return out
+
+
+def max_safe_gain() -> float:
+    """Largest --gain-db for which the loudest stimulus still fits in FS."""
+    import soundfile as sf
+    peak = 0.0
+    for s in STIMULI:
+        x, _ = sf.read(str(MASTER / f"{s}.wav"), always_2d=False)
+        peak = max(peak, float(np.max(np.abs(x))) / FULL_SCALE_PA)
+    return 20 * np.log10(0.98 / peak) if peak > 0 else 99.0
 
 
 def pick_device(arg):
@@ -109,16 +124,18 @@ def list_devices() -> None:
 def play(x: np.ndarray, fs: int, gain_db: float, device) -> None:
     """Play with a few fallbacks so that arbitrary sound cards work.
 
-    Tries, in order: as-is; mono duplicated to stereo; resampled to the
-    device's default rate; resampled + stereo.  The signal content is never
-    changed beyond rate conversion / channel duplication.
+    The signal is normalised by FULL_SCALE_PA (file values are pascal under
+    the 0 dBFS = 100 dB SPL convention), then the gain is applied.  If the
+    result would exceed full scale the call raises: silently attenuating
+    would invalidate the calibration and the relative levels.
     """
     import sounddevice as sd
-    y = x * 10 ** (gain_db / 20.0)
+    y = (x / FULL_SCALE_PA) * 10 ** (gain_db / 20.0)
     peak = float(np.max(np.abs(y)))
-    if peak > 0.98:                      # never clip
-        y = y * (0.98 / peak)
-        print(f"  [warning] gain reduced to avoid clipping (peak {peak:.3f})")
+    if peak > 0.98:
+        raise RuntimeError(
+            f"signal would clip (peak {peak:.2f} FS at {gain_db:+.1f} dB gain); "
+            f"lower --gain-db or recalibrate")
     sd.stop()
 
     info = sd.query_devices(device, kind="output")
@@ -410,6 +427,16 @@ def main() -> int:
             print("          2) 重新校准（会自动覆盖 playback_config.json）")
             print("        或删除 shared\\data\\playback_config.json 后重来。")
             return 2
+
+    try:
+        mg = max_safe_gain()
+        print(f"[headroom] 本批刺激最大可用增益 {mg:.1f} dB（建议 ≤ {mg - 2:.1f} dB）")
+        if args.gain_db > mg - 0.5:
+            print(f"[error] --gain-db {args.gain_db:+.1f} dB 会让最响的刺激削波；"
+                  f"请降到 ≤ {mg - 2:.1f} dB（音量不够就加系统音量）")
+            return 2
+    except FileNotFoundError:
+        pass
 
     if args.task == "pairwise":
         task_pairwise(args)
