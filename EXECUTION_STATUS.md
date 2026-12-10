@@ -119,7 +119,7 @@ iso532_3/standards/ISO_532-3/   官方包解压（tv2018.m / TVL 2018/ / code fo
 | `iso532_1/src/run_532_1.py` / `verify_532_1.py` | 532-1 批量运行与校验 | ✅ 已用 |
 | `iso532_3/src/run_532_3.m` / `verify_532_3.py` | 532-3 批量运行与校验 | run 已用；verify 待批量结束 |
 
-`shared/data/calibration.md`：校准记录模板（设备、实测 SPL、532-3 耳机传递函数选择、耳机灵敏度级）。
+`shared/data/calibration.md`：**已完成的**校准记录（整链 60.27 dB SPL；耳机厂家资料与灵敏度换算；532-3 传递函数取 `ff` 的依据与局限；待补项）。
 
 ### 2.7 主观数据质量检查（2 人 × 2 任务，已完成）
 
@@ -210,7 +210,7 @@ shared/
   stimuli/master/             6 个母带（float Pa）
   stimuli/stimuli_manifest.csv
   scripts/                    make_stimuli.py, play_trial.py, analyze.py, merge_model_values.py
-  data/                       calibration.md（模板）；听音 CSV 待生成
+  data/                       calibration.md（已填）；听音 CSV（不入 git）
   analysis/                   （空；模型值与统计结果将写入）
 report/                       待写
 ```
